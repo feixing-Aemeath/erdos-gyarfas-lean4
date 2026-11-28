@@ -51,6 +51,7 @@ int main(int argc,char**argv){
  int prefix=(2*(bound-5)+2)/3;
  Center t(8,8|16|256,prefix,90000,4000000000ll,"/tmp/r7_pw5_centroid");
  t.run();if(t.found)return 2;
+ if(t.stop!="order"&&t.stop!="fixed"){std::cerr<<"ERROR: incomplete prefix (stop="<<t.stop<<")\n";return 2;}
  t.sixCenters(bound);
  rusage r;getrusage(RUSAGE_SELF,&r);std::cout<<"cpu "<<double(std::clock())/CLOCKS_PER_SEC<<" rss "<<r.ru_maxrss<<" heap "<<direct_heap::peak<<std::endl;
 }

@@ -90,7 +90,7 @@ struct Catalogue{
 struct Transfer{
  int target,cap,order;Bits forbid,keep;long long limit,tests=0,rootTests=0,merges=0;
  Basis five{5},six{6};Catalogue P,J;
- bool found=false,closed=false;std::string output;
+ bool found=false,closed=false;std::string output,stop="order";
  std::array<std::uint32_t,700> tmp{};
  std::vector<int> lift,project;std::vector<std::vector<int>> byDegree;
  Transfer(int t,Bits f,int n,int maxStates,long long ops,std::string path):
@@ -186,7 +186,7 @@ struct Transfer{
     }
  }
  void run(){
-    add(P,five,{},0,{});add(J,six,{},0,{});root(0);int pmax=0,jmax=0;std::string stop="order";
+    add(P,five,{},0,{});add(J,six,{},0,{});root(0);int pmax=0,jmax=0;stop="order";
     try{for(int n=1;n<=order&&!found;n++){
         for(int id:J.layers[n-1]){forget(id,n);if(found)break;}if(found)break;
         if(!P.layers[n].empty())pmax=n;

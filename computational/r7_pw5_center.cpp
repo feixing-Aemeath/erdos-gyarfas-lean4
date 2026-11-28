@@ -2,6 +2,7 @@
 // Every possible minimum counterexample uses cheapest representatives on both sides.
 #define R7_PW5_SHORT
 #define R7_PW5_EMBED
+#include <cstdint>
 #include "r7_pw5_transfer.cpp"
 struct CenterCheck{
  int glue[P][P];unsigned char sums[256][256];long long merges=0,candidates=0,orientations=0,rootMasks=0;

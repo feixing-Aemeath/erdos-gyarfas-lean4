@@ -4,13 +4,13 @@
 
 Erdős 与 Gyárfás 在 1995 年猜想：每个最小度至少为 3 的非空有限简单图都包含一个长度为 2 的幂的圈。本文证明，当图的树宽至多为 3 时，圈长 $4, 8, 16$ 之一必然出现；当树宽至多为 4 时，圈长 $4, 8, 16, 32$ 之一必然出现。后者也直接涵盖所有「删去某个任意度数顶点后树宽至多为 3」的图。这两个长度上界均不可再降低：树宽 3 的上界 16 由一张 34 阶三正则图达到；树宽 4 的上界 32 既由一张 106 阶三正则图达到，也由一张仅有一个 4 度顶点的 105 阶图达到。若将树宽换为路宽，则路宽至多 3 和 4 的紧致上界分别降至 $8$ 与 $16$——前者由 10 阶三正则图达到（且我们直接证明 10 是无四圈时的最小阶数），后者由一张树宽同样为 4 的 33 阶图达到。
 
-在围长与无三角形图方面，我们对树宽至多 $3, 4, 5$ 的图分别证明了紧致围长上界 $4, 5, 6$（Petersen 图与 Heawood 图分别达到 5 和 6），并证明无三角形时的紧致二幂圈上界分别为 $4, 8, 16$（宽度 5 的上界 16 由一张 30 阶树宽 5 的三正则图达到）。此外，若删去一个三度点后余图的树宽至多为 2，或亏度前沿剥离宽度至多为 4，则原图必含四圈或八圈。在不加宽度限制的一般图上，我们将 Ducoffe 与 Dumitru 关于极小反例的边数上界与三度点下界分别改进了常数 4（对 $n\ge 12$ 有 $m\le 2n-6$，对 $n\ge 37$ 有 $3c\ge 2n+7$），并证明每个最小度至少为 3 的非空图必含边数为 2 的幂的非空偶子图。文中的全部全称定理与有限紧界例图均在零外部库依赖的 Lean 4.36.0 内核中完成了形式化证明。
+在围长与无三角形图方面，我们对树宽至多 $3, 4, 5$ 的图分别证明了紧致围长上界 $4, 5, 6$（Petersen 图与 Heawood 图分别达到 5 和 6），并证明无三角形时的紧致二幂圈上界分别为 $4, 8, 16$（宽度 5 的上界 16 由一张 30 阶树宽 5 的三正则图达到）。此外，若删去一个三度点后余图的树宽至多为 2，或亏度前沿剥离宽度至多为 4，则原图必含四圈或八圈。在不加宽度限制的一般图上，我们将 Ducoffe 与 Dumitru 关于极小反例的边数上界与三度点下界分别改进了常数 4（对 $n\ge 12$ 有 $m\le 2n-6$，对 $n\ge 37$ 有 $3c\ge 2n+7$），并证明每个最小度至少为 3 的非空图必含边数为 2 的幂的非空偶子图。第 8 节对应表列明的全部主要定理与有限紧界例图均在零外部库依赖的 Lean 4.36.0 内核中完成了形式化证明。
 
 ## 1　问题与主要结果
 
 本文所讨论的图均为有限简单图，圈均指简单圈（不要求为诱导圈）。记 $C_j$ 为长为 $j$ 的圈，$\delta(G)$、$\operatorname{tw}(G)$、$\operatorname{pw}(G)$ 分别为图 $G$ 的最小度、树宽与路宽，称长为 $2^k$（$k\ge2$）的圈为**二幂圈**。除特别说明外，下文所有存在性定理均假设 $G$ 非空且 $\delta(G)\ge3$。
 
-Erdős 与 Gyárfás 于 1995 年提出：最小度至少为 3 这一纯粹局部条件，就足以保证二幂圈的存在 [1]。后续研究从多个方向推进了这一问题：Markström 通过三正则图搜索表明仅靠短圈无法覆盖一般图 [2]；Verstraëte 在平均度假设下研究了不可同时避开的圈长集合 [3]；Liu 与 Montgomery 证明了足够大的常数平均度即可迫使二幂圈出现 [8]；Salehi Nowbandegani 与 Esfandiari 对二部图情形开展了计算研究 [4]；Heckman 与 Krakovski 证明了三连通三正则平面图上的猜想 [5]；Gao 与 Shan 证明无诱导 $P_8$ 且最小度至少为 3 的图必含四圈或八圈 [6]。
+Erdős 与 Gyárfás 于 1995 年提出：最小度至少为 3 这一纯粹局部条件，就足以保证二幂圈的存在 [1]。后续研究从多个方向推进了这一问题：Markström 通过三正则图搜索表明仅靠短圈无法覆盖一般图 [2]；Exoo 利用 15 顶点三端口图块 $H_{15}$ 与顶点替换构造出避开较长二幂圈前缀的三正则图 [6]；Verstraëte 在平均度假设下研究了不可同时避开的圈长集合 [3]；Liu 与 Montgomery 证明了足够大的常数平均度即可迫使二幂圈出现 [11]；Salehi Nowbandegani 与 Esfandiari 对二部图情形开展了计算研究 [4]；Heckman 与 Krakovski 证明了三连通三正则平面图上的猜想 [5]。在禁用诱导路方向上，Gao 与 Shan 证明无诱导 $P_8$ 且最小度至少为 3 的图必含四圈或八圈 [7]，Hu 与 Shen 将猜想推进到无诱导 $P_{10}$ 图 [8]，Hegde、Sandeep 与 Shashank 通过计算机辅助证明了无诱导 $P_{12}$ 图必含四圈或八圈、以及无诱导 $P_{13}$ 图满足猜想 [9]。Ducoffe 与 Dumitru 研究了先阶数极小、再边数极小的反例 [10]。
 
 本文从**小分隔集**切入这一问题。删去少数边界顶点后，一个简单圈落在分隔集一侧的部分必然分解为若干条顶点不交的路。树宽决定了穿过分隔集时最多需要同时追踪多少条路，而路宽还进一步限制了各子图线性拼接的方式。从树宽 3 跃升到树宽 4 的核心困难在于：三点分隔集最多允许圈往返切换两次（每侧至多一条路），而四点分隔集允许圈往返四次，因而必须**同时**追踪两条不交路及其总长。
 
@@ -33,7 +33,7 @@ Erdős 与 Gyárfás 于 1995 年提出：最小度至少为 3 这一纯粹局�
 | 树宽 $\le4$，无三角形 | $4,8$ | Petersen 图 | — |
 | 树宽 $\le5$，无三角形 | $4,8,16$ | 30 阶三正则图，树宽 5 | 30（独立 C++ 重心穷举排除 $\le 29$ 阶） |
 
-与二幂圈界相呼应，我们在树宽至多 $3, 4, 5$ 的图上还建立了完整的围长与无三角形定理阶梯：树宽至多 3 时围长至多 4（无三角形即含 $C_4$）；树宽至多 4 时围长至多 5（Petersen 图取等），无三角形时必含 $C_4$ 或 $C_8$；树宽至多 5 时围长至多 6（Heawood 图取等），无三角形时必含 $C_4, C_8$ 或 $C_{16}$。对于一般图，Ducoffe 与 Dumitru 近期证明了极小反例中每条边都在某个 $(2^k+1)$-圈上，并给出了只允许一个低度顶点的等价归约 [7]；第 7 节在此基础上给出了更强的边数与三度点计数界，以及任意最小度至少 3 的图的偶子图定理。
+与二幂圈界相呼应，我们在树宽至多 $3, 4, 5$ 的图上还建立了完整的围长与无三角形定理阶梯：树宽至多 3 时围长至多 4（无三角形即含 $C_4$）；树宽至多 4 时围长至多 5（Petersen 图取等），无三角形时必含 $C_4$ 或 $C_8$；树宽至多 5 时围长至多 6（Heawood 图取等），无三角形时必含 $C_4, C_8$ 或 $C_{16}$。对于一般图，Ducoffe 与 Dumitru 近期证明了极小反例中每条边都在某个 $(2^k+1)$-圈上，并给出了只允许一个低度顶点的等价归约 [10]；第 7 节在此基础上给出了更强的边数与三度点计数界，以及任意最小度至少 3 的图的偶子图定理。
 
 ## 2　消去序、路分解与宽度下界
 
@@ -194,7 +194,7 @@ Heawood 图以 $i$ 表示七个点、以 $7+j$ 表示七条线，关联条件是
 
 一张 30 阶三正则图无三角形、四圈和八圈，其中一个十六圈为 $(0,7,1,9,3,25,24,10,18,15,20,14,17,16,4,8)$。在附录标号下，按标号从大到小消去即给出宽五证书，而树宽 4 的无三角形定理给出匹配的下界；独立重心穷举排除了所有不超过 29 阶的图。
 
-**宽度 5 前沿的计算图景。** 在上述已形式化定理之外，独立 C++ 有限状态穷举进一步测绘了宽度 5 前沿（复现源码见 [`computational/`](../computational/README.md)）：路宽至多 5 时，$4, 8, 16$ 依然足够（70,798 个 $S_5$-轨道闭合），避开 $C_4, C_8$ 的最小阶为 24；树宽 5 上存在一张 80 阶（4 个四度点、76 个三度点）、首个二幂圈长为 32 的图，且任何树宽至多 5 且避开 $C_4, C_8, C_{16}$ 的图必含至少 3 个三角形；此外，精确树宽计算测得 McGee 图与 Coxeter 图的树宽均为 7，Tutte–Coxeter 图的树宽为 8。
+**宽度 5 前沿的计算图景。** 在上述已形式化定理之外，独立 C++ 有限状态穷举进一步测绘了宽度 5 前沿（复现源码见 [`computational/`](../computational/README.md)）：对 $\delta(G)\ge 3$ 的非空图，路宽至多 5 时 $4, 8, 16$ 依然足够（70,798 个 $S_5$-轨道闭合，并在全部保留状态上逐一用具体图 DFS 交叉复核了全部转移与根部判定），避开 $C_4, C_8$ 的最小阶为 24；树宽 5 上存在一张 80 阶（4 个四度点、76 个三度点）、首个二幂圈长为 32 的图（配有 22 顶点 minor 证书与宽 5 消去序），且任何最小度至少为 3、树宽至多 5 且避开 $C_4, C_8, C_{16}$ 的非空图必含至少 3 个三角形（单三角形五/六端口目录 `P 1019, J 2750` 给出 $\le 21$ 阶上界，再由两三角形最近距离扩展排除至 32 阶）；此外，精确树宽计算测得 McGee 图与 Coxeter 图的树宽均为 7，Tutte–Coxeter 图的树宽为 8。
 
 ## 7　不加宽度限制的结构与代数结果
 
@@ -243,15 +243,35 @@ $$
  Z_G(z)+zZ_D(z)=Z_D(z)+zZ_{G/e}(z).
 $$
 
-保留各条边各自的变量还能识别简单圈。给定 $T\subseteq E(D)$，数它的子集 $U\subseteq T$ 使 $U$ 为偶边集而 $T\setminus U$ 的奇度点为 $u,v$。若 $\partial T\ne\{u,v\}$ 则计数为零，否则计数为 $2^{r(T)}$，其中 $r(T)$ 为 $T$ 的圈空间维数。该数为奇数当且仅当 $T$ 无圈且边界为 $\{u,v\}$，这时删去孤立点后它恰是一条 $u,v$ 路。于是标记单项式于是标记单项式对 $e\cup T$ 的奇偶性精准筛选出经过 $e$ 的单一简单圈（详见 [`Algebraic.lean`](../ErdosGyarfas/Algebraic.lean) 与 [`report_algebraic.md`](../reports/report_algebraic.md)）。
+保留各条边各自的变量还能识别简单圈。给定 $T\subseteq E(D)$，数它的子集 $U\subseteq T$ 使 $U$ 为偶边集而 $T\setminus U$ 的奇度点为 $u,v$。若 $\partial T\ne\{u,v\}$ 则计数为零，否则计数为 $2^{r(T)}$，其中 $r(T)$ 为 $T$ 的圈空间维数。该数为奇数当且仅当 $T$ 无圈且边界为 $\{u,v\}$，这时删去孤立点后它恰是一条 $u,v$ 路。于是标记单项式对 $e\cup T$ 的奇偶性精准筛选出经过 $e$ 的单一简单圈（详见 [`Algebraic.lean`](../ErdosGyarfas/Algebraic.lean) 与 [`report_algebraic.md`](../reports/report_algebraic.md)）。
 
-**一个大阶三正则构造。** 取 Petersen 图的一个 71 层循环覆盖，将其 710 个顶点逐一替换为 15 顶点三端口部件，得到 10,650 个顶点、15,975 条边的三正则图。其三正则性与一个显式简单 128 圈已在 [`Counterexample.lean`](../ErdosGyarfas/Counterexample.lean) 中形式化证明；连通性与 $C_4,C_8,C_{16},C_{32},C_{64}$ 的同时缺失经独立边表程序复核通过（单个部件内的圈长仅落在 $\{3,5,6,7\}\cup\{9,\ldots,15\}$，删去任一跨部件连接边后两端最短距离均为 65，故跨部件圈至少长 66）。
+**一个大阶三正则构造。** 沿用 Exoo 提出的 15 顶点三端口图块 $H_{15}$ 及其顶点替换方法 [6, 第 3 节]，我们在 Petersen 图的一个 71 层循环覆盖上选定循环电压与定向端口配置，将 710 个顶点逐一替换为 $H_{15}$，得到 10,650 个顶点、15,975 条边的三正则图。其三正则性与一个显式简单 128 圈已在 [`Counterexample.lean`](../ErdosGyarfas/Counterexample.lean) 中形式化证明；连通性与 $C_4,C_8,C_{16},C_{32},C_{64}$ 的同时缺失经独立边表程序复核通过（单个部件内的圈长仅落在 $\{3,5,6,7\}\cup\{9,\ldots,15\}$，删去任一跨部件连接边后两端最短距离均为 65，故跨部件圈至少长 66）。
 
-## 8　形式化验证与开放问题
+## 8　形式化验证、证据对应表与开放问题
 
-本文所有全称定理与有限紧界例图均在纯 Lean 4.36.0 核心库下完成了形式化证明，不依赖 Mathlib 或任何第三方数学库。有限图以 $\mathrm{Fin}\,n$ 上的对称无自环布尔邻接关系定义，简单圈由保持首尾邻接的单射循环映射刻画，树宽与路宽分别直接通过弦图消去序与区间袋序列定义（两套消去序定义也在 Lean 内证明了严格等价）。在各个有限状态证明中，外部程序只负责生成候选证词（矩阵同构、路径不交性、重标号与位掩码包含），全部数值义务均由 Lean 内核纯归约独立检查，全程零 `sorry`、零自定义公理、零 `native_decide`。
+下表列明的本文主要定理与有限紧界例图均在纯 Lean 4.36.0 核心库下完成了形式化证明，不依赖 Mathlib 或任何第三方数学库。有限图以 $\mathrm{Fin}\,n$ 上的对称无自环布尔邻接关系定义，简单圈由保持首尾邻接的单射循环映射刻画，树宽与路宽分别直接通过弦图消去序与区间袋序列定义（两套消去序定义也在 Lean 内证明了严格等价）。在各个有限状态证明中，外部程序只负责生成候选证词（矩阵同构、路径不交性、重标号与位掩码包含），全部数值义务均由 Lean 内核纯归约独立检查，全程零 `sorry`、零自定义公理、零 `native_decide`，且全仓所有源文件均采用有限心跳预算（无 `maxHeartbeats 0`）。
 
-全仓库范围的 `Lean.collectAxioms` 自动化门禁（[`VerifyAllAxioms.lean`](../VerifyAllAxioms.lean) 与 [`verify.sh`](../verify.sh)）覆盖了全部 **381 个模块、673,518 条声明**（含 [`Audit.lean`](../Audit.lean) 中的 75 条核心定理），确认其公理依赖完全包含于标准三公理 `propext`、`Classical.choice` 与 `Quot.sound`。为便于普通笔记本独立复现，树宽 4 主证明（[`Round7Proof.lean`](../ErdosGyarfas/Round7Proof.lean)）拆分为 270 个串行编译分片，峰值常驻内存仅 1.22 GiB，全仓串行编译峰值不超过 2.62 GiB。其余外部最小阶排除与宽度 5 计算程序一并归档于 [`computational/`](../computational/README.md)。
+全仓库范围的 `Lean.collectAxioms` 自动化门禁（[`VerifyAllAxioms.lean`](../VerifyAllAxioms.lean) 与 [`verify.sh`](../verify.sh)）覆盖了全部 **381 个模块、673,518 条声明**（含 [`Audit.lean`](../Audit.lean) 中的 75 条核心定理），确认其公理依赖完全包含于标准三公理 `propext`、`Classical.choice` 与 `Quot.sound`。树宽 4 主证明（[`Round7Proof.lean`](../ErdosGyarfas/Round7Proof.lean)）拆分为 270 个串行编译分片（峰值内存 1.22 GiB），全仓串行编译峰值不超过 2.62 GiB。下表将文中每条主要结论精确归类到其对应证据来源：
+
+| 文中主要陈述 | 证据类别 | 对应 Lean 常量 / 复现来源 |
+|---|---|---|
+| 树宽 $\le 3 \Rightarrow C_4/C_8/C_{16}$；34 阶紧界图 | Lean 4 形式证明 | `Round5Proof.WidthThree.four_eight_or_sixteen`、`Obstruction` |
+| 删三度点树宽 $\le 2 \Rightarrow C_4/C_8$ | Lean 4 形式证明 | `Round5Proof.four_or_eight_of_width_two_cubic_deletion` |
+| 删三度点剥离宽 $\le 4 \Rightarrow C_4/C_8$ | Lean 4 形式证明 | `Round6Search.four_or_eight_of_peeling_width_le_four` |
+| 路宽 $\le 3 \Rightarrow C_4/C_8$；无四圈最小阶 10 | Lean 4 形式证明 | `Round6Proof.pathwidth_le_three_four_or_eight`、`..._minimum_order` |
+| 路宽 $\le 4 \Rightarrow C_4/C_8/C_{16}$；33 阶 $K_5$-minor | Lean 4 形式证明 | `Round6Proof.pathwidth_le_four_four_eight_or_sixteen`、`SharpFour` |
+| 分支集树宽下界；加点树宽界 | Lean 4 形式证明 | `Round6Proof.MinorBound.width_of_minor`、`ApexWidth.of_deletion` |
+| 树宽 $\le 4$ 及任意度 apex-of-tw$\le 3 \Rightarrow C_4..C_{32}$ | Lean 4 形式证明 | `Round7Proof.WidthFour.four_eight_sixteen_or_thirtytwo`、`..._apex_...` |
+| 106 阶三正则与 105 阶树宽 4 紧界图 | Lean 4 形式证明 | `Round6Proof.ApexBarrier`、`Round7Search.Minimum105` |
+| 树宽 $\le 3,4,5$ 围长上界；Petersen、Heawood | Lean 4 形式证明 | `Round5Search`、`Round6Search.WidthFourGirth`、`Round7Search.WidthFiveGirth` |
+| 无三角形树宽 $\le 4,5$；30 阶紧界图 | Lean 4 形式证明 | `Round6Search.WidthFourGirth`、`Round7Search`、`TriangleFreeThirty` |
+| 两套消去序定义等价；路分解正向（线性前沿与 $\operatorname{tw}\le\operatorname{pw}$） | Lean 4 形式证明 | `Round7Search.certificate_iff_eliminationOrder`、`Round6Proof.PathDecomposition` |
+| 极小反例新界、三端口等价、偶子图与收缩恒等式 | Lean 4 形式证明 | `Structural`、`Algebraic` |
+| 10,650 阶图三正则性与显式 $C_{128}$ | Lean 4 形式证明 | `Counterexample.Periodic.voltage_cubic`、`.voltage_has_C128` |
+| 路分解逆向构造；$34t$ 与 $106t$ 无穷环族 | 自然语言初等推论 | 正文第 2、4、5 节直接推证 |
+| 最小阶 $34,33,105/106,30,24$ 的更小阶排除 | 外部 C++ 穷举 | [`computational/`](../computational/README.md)（含 30 阶两类重心程序） |
+| 路宽 $\le 5 \Rightarrow C_4/C_8/C_{16}$；宽五至少三三角形 | 外部 C++ 穷举 | [`computational/`](../computational/README.md)（`r7_pw5_transfer`、`r7_pw5_graft_*`） |
+| 80 阶图树宽 5；经典笼图树宽；精确圈计数；10,650 阶图短圈排除 | 外部 C++/Python | [`computational/`](../computational/README.md)（`verify_graph80_tw5.py`、`r7_tw5_named`） |
 
 围绕本文结果，以下四个开放问题自然浮现：
 
@@ -323,6 +343,9 @@ $$
 3. J. Verstraëte. Unavoidable cycle lengths in graphs. *Journal of Graph Theory* **49** (2005), 151–167. [论文](https://doi.org/10.1002/jgt.20072)
 4. P. Salehi Nowbandegani, H. Esfandiari. An experimental result on the Erdős–Gyárfás conjecture in bipartite graphs. *14th Workshop on Graph Theory, Colourings, Independence and Domination*, Szklarska Poręba (2011). [会议摘要](https://www.researchgate.net/publication/312286036_An_Experimental_Result_on_the_Erdos-Gyarfas_Conjecture_in_Bipartite_Graphs)
 5. C. C. Heckman, R. Krakovski. Erdős–Gyárfás conjecture for cubic planar graphs. *Electronic Journal of Combinatorics* **20**(2) (2013), P7. [论文](https://doi.org/10.37236/3252)
-6. Y. Gao, S. Shan. Erdős–Gyárfás conjecture for $P_8$-free graphs. *Graphs and Combinatorics* **38** (2022), 168. [论文](https://doi.org/10.1007/s00373-022-02578-9)
-7. G. Ducoffe, B. Dumitru. Towards a more structured search for Erdős–Gyárfás counter-examples. arXiv:2609.28594 (2026). [预印本](https://arxiv.org/abs/2609.28594)
-8. H. Liu, R. Montgomery. A solution to Erdős and Hajnal’s odd cycle problem. *Journal of the American Mathematical Society* **36** (2023), 1191–1234. [论文](https://doi.org/10.1090/jams/1018)
+6. G. Exoo. Three graphs and the Erdős–Gyárfás conjecture. arXiv:1403.5636 (2014). [预印本](https://arxiv.org/abs/1403.5636)
+7. Y. Gao, S. Shan. Erdős–Gyárfás conjecture for $P_8$-free graphs. *Graphs and Combinatorics* **38** (2022), 168. [论文](https://doi.org/10.1007/s00373-022-02578-9)
+8. X. Hu, J. Shen. The Erdős–Gyárfás conjecture for $P_{10}$-free graphs. arXiv:2308.05675 (2023). [预印本](https://arxiv.org/abs/2308.05675)
+9. A. Hegde, R. B. Sandeep, P. Shashank. Erdős–Gyárfás conjecture for $P_{13}$-free graphs. arXiv:2410.22842 (2024). [预印本](https://arxiv.org/abs/2410.22842)
+10. G. Ducoffe, B. Dumitru. Towards a more structured search for Erdős–Gyárfás counter-examples. arXiv:2609.28594 (2026). [预印本](https://arxiv.org/abs/2609.28594)
+11. H. Liu, R. Montgomery. A solution to Erdős and Hajnal’s odd cycle problem. *Journal of the American Mathematical Society* **36** (2023), 1191–1234. [论文](https://doi.org/10.1090/jams/1018)

@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs}
 \usepackage[margin=1.02in]{geometry}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
@@ -25,7 +25,7 @@
 \begin{abstract}
 Every nonempty finite simple graph of minimum degree at least three and treewidth at most four contains a cycle of length $4$, $8$, $16$, or $32$. In particular, the same bound holds whenever deleting a single vertex (of arbitrary degree) leaves treewidth at most three. The bound $32$ is sharp, attained by a cubic graph on $106$ vertices and by a $105$-vertex graph with one quartic vertex. For treewidth at most three the sharp bound is $16$, attained at order $34$; for pathwidth at most three and four the sharp bounds drop to $8$ and $16$, attained at order $10$ (proved to be the minimum square-free order) and order $33$ (with treewidth four), respectively.
 
-For treewidth at most $3,4,5$, the girth is at most $4,5,6$, and the sharp dyadic cycle bounds in triangle-free graphs are $4,8,16$. The Petersen and Heawood graphs attain the latter two girth bounds, and a $30$-vertex cubic graph of treewidth five attains the length-$16$ bound. Deleting a cubic vertex so that the remainder has either treewidth at most two or deficient-frontier peeling width at most four already forces a $4$- or $8$-cycle. Without width restrictions, we improve the minimal-counterexample bounds of Ducoffe and Dumitru to $m\le2n-6$ ($n\ge12$) and $3c\ge2n+7$ ($n\ge37$), and prove that every nonempty graph with $\delta(G)\ge3$ contains a nonempty even subgraph of power-of-two size. All universal theorems and finite sharpness witnesses are formally verified in Lean 4.36.0 with no external library dependencies.
+For treewidth at most $3,4,5$, the girth is at most $4,5,6$, and the sharp dyadic cycle bounds in triangle-free graphs are $4,8,16$. The Petersen and Heawood graphs attain the latter two girth bounds, and a $30$-vertex cubic graph of treewidth five attains the length-$16$ bound. Deleting a cubic vertex so that the remainder has either treewidth at most two or deficient-frontier peeling width at most four already forces a $4$- or $8$-cycle. Without width restrictions, we improve the minimal-counterexample bounds of Ducoffe and Dumitru to $m\le2n-6$ ($n\ge12$) and $3c\ge2n+7$ ($n\ge37$), and prove that every nonempty graph with $\delta(G)\ge3$ contains a nonempty even subgraph of power-of-two size. The main theorems and finite sharpness witnesses listed in Table~\ref{tab:evidence} are formally verified in Lean 4.36.0 with no external library dependencies.
 \end{abstract}
 
 \section{Introduction}
@@ -34,7 +34,7 @@ In 1995 Erd\H{o}s and Gy\'arf\'as asked whether every finite graph of minimum de
 If $\delta(G)\ge3$ and $\tw(G)\le4$, then $G$ contains $C_4$, $C_8$, $C_{16}$ or $C_{32}$. Each upper bound in Table~\ref{tab:main} is sharp.
 \end{theorem}
 
-Markstr\"om's computations on cubic graphs exhibited the failure of forcing a square or octagon in general \cite{mark}. Verstra\"ete studied sets of unavoidable cycle lengths under average-degree hypotheses \cite{ver}. Liu and Montgomery proved that a sufficiently large constant average degree forces a dyadic cycle \cite{liu}. Salehi Nowbandegani and Esfandiari investigated the bipartite case computationally \cite{salehi}. Heckman and Krakovski proved the conjecture for 3-connected cubic planar graphs \cite{hk}, and Gao and Shan proved that induced-$P_8$-free graphs of minimum degree three contain a square or octagon \cite{gs}. Ducoffe and Dumitru studied a counterexample of least order and then least size \cite{dd}. Their odd-cycle lemma and reduction to one exceptional vertex enter Section~\ref{sec:global}.
+Markstr\"om's computations on cubic graphs exhibited the failure of forcing a square or octagon in general \cite{mark}, and Exoo constructed small cubic graphs avoiding longer prefixes of powers of two via a 15-vertex three-port replacement block \cite{exoo}. Verstra\"ete studied sets of unavoidable cycle lengths under average-degree hypotheses \cite{ver}. Liu and Montgomery proved that a sufficiently large constant average degree forces a dyadic cycle \cite{liu}. Salehi Nowbandegani and Esfandiari investigated the bipartite case computationally \cite{salehi}. Heckman and Krakovski proved the conjecture for 3-connected cubic planar graphs \cite{hk}. In the forbidden-induced-path direction, Gao and Shan proved that $P_8$-free graphs of minimum degree three contain $C_4$ or $C_8$ \cite{gs}, Hu and Shen extended the conjecture to $P_{10}$-free graphs \cite{hs}, and Hegde, Sandeep, and Shashank gave computer-assisted proofs of $C_4$ or $C_8$ for $P_{12}$-free graphs and the full conjecture for $P_{13}$-free graphs \cite{hss}. Ducoffe and Dumitru studied a counterexample of least order and then least size \cite{dd}; their odd-cycle lemma and reduction to one exceptional vertex enter Section~\ref{sec:global}.
 
 \begin{table}[ht]
 \centering\small
@@ -307,7 +307,7 @@ For $K_{3,3}$ put one color class and one vertex of the other class in each of t
 The width-four assertion proves its width is exactly five.
 
 \paragraph{Computations at width five.}
-Alongside the proved width-five theorems above, exhaustive C++ computations map the next boundary. At pathwidth five, $4,8,16$ still suffices (70\,798 $S_5$-orbits, independently checked on literal graphs), with minimum order $24$ for avoiding $C_4$ and $C_8$. At treewidth five, an $80$-vertex graph with four quartic and $76$ cubic vertices has first dyadic cycle length $32$, and any graph of treewidth at most five avoiding $C_4,C_8,C_{16}$ must contain at least three triangles: rooting a decomposition at a bag containing one triangle and deleting central edges reduces a graph with at most two triangles to the one-triangle catalogue, which bounds its order by $21$ (an independently excluded range), while the triangle-free case is ruled out by Theorem~\ref{th:triangle}. Exact treewidth searches also certify width $7$ for the McGee and Coxeter graphs and width $8$ for the Tutte--Coxeter graph.
+Alongside the proved width-five theorems above, exhaustive C++ computations map the next boundary. At pathwidth five, $4,8,16$ still suffices for nonempty graphs with $\delta(G)\ge3$ (70\,798 $S_5$-orbits, with every transition and root decision cross-checked via literal-graph DFS on the retained state set), with minimum order $24$ for avoiding $C_4$ and $C_8$. At treewidth five, an $80$-vertex graph with four quartic and $76$ cubic vertices has first dyadic cycle length $32$, and any nonempty graph with $\delta(G)\ge3$ and $\tw(G)\le5$ avoiding $C_4,C_8,C_{16}$ must contain at least three triangles: rooting a decomposition at a bag containing one triangle and deleting central edges reduces a graph with at most two triangles to the one-triangle catalogue (1\,019 five-terminal and 2\,750 six-terminal classes, maximum interior cost 15), bounding its order by $21$ (an independently excluded range through order $32$), while the triangle-free case is ruled out by Theorem~\ref{th:triangle}. Exact treewidth searches also certify width $7$ for the McGee and Coxeter graphs and width $8$ for the Tutte--Coxeter graph.
 
 \section{Beyond bounded width}\label{sec:global}
 \subsection{Minimum counterexamples and ports}
@@ -359,12 +359,44 @@ Let $Z_G(z)=\sum_{Y\ {\rm even}}z^{|Y|}$ over the integers. For an edge $e=uv$ w
 The marked-circuit test retains more information. Work in the square-zero algebra $\F_2[X_e:e\in E]/(X_e^2:e\in E)$ and write $Z=\sum_{Y\ {\rm even}}X^Y$, with $M_e$ its sum restricted to $Y\ni e$. For an even $S\ni e$, the coefficient of $X^S$ in $M_e Z$ counts the even subsets of $S$ containing $e$, since their complements are even. Exactly half the elements of its cycle space qualify, since adding $S$ toggles $e$. This coefficient is odd precisely when that space has dimension one, equivalently when $S$ itself is a simple cycle. Retaining individual edge variables therefore distinguishes a circuit from a union of circuits of the same total size.
 
 \paragraph{A cubic graph with first dyadic length 128.}
-Take a 71-sheet cyclic cover of Petersen and replace each of its 710 vertices with a 15-vertex, three-port piece, joining the ports along the 1,065 cover edges. The resulting graph has order $10\,650$. Its cubic degrees and an explicit simple $128$-cycle are kernel-verified. Connectivity and the absence of cycles of lengths $4,8,16,32,64$ were independently checked on the construction. Internal cycle lengths are $3,5,6,7$ or between 9 and 15, and after removing any joining edge a shortest return between its ends has length at least 65. Every cycle using that edge therefore has length at least 66.
+Following Exoo's vertex-replacement construction with the 15-vertex, three-port block $H_{15}$ \cite[Section~3]{exoo}, we take a 71-sheet cyclic cover of the Petersen graph with chosen cyclic voltages and oriented port assignments, replacing each of its 710 vertices by $H_{15}$ along the 1,065 cover edges. The resulting graph has order $10\,650$. Its cubic degrees and an explicit simple $128$-cycle are formally verified in Lean~4. Connectivity and the absence of cycles of lengths $4,8,16,32,64$ were verified computationally on the adjacency table: internal cycle lengths are $3,5,6,7$ or between 9 and 15, and deleting any inter-block edge leaves its endpoints at distance at least 65, forcing every crossing cycle to have length at least 66.
 
 \section{Formal verification and open questions}\label{sec:formal}
-All universal theorems and finite sharpness witnesses in Sections~\ref{sec:orders}--\ref{sec:global} are formally verified in pure Lean 4.36.0 core, with no Mathlib or external library dependencies. Graphs are represented as symmetric, irreflexive Boolean adjacency relations on $\mathrm{Fin}\,n$, simple cycles as injective cyclic maps $\mathrm{Fin}\,L\to\mathrm{Fin}\,n$ preserving adjacency around the cycle, and treewidth and pathwidth directly via chordal elimination orders (\texttt{EliminationOrder} / \texttt{EliminationCertificate}, proved equivalent in Lean) and interval bag sequences (\texttt{PathDecomposition}). In every finite-state proof, external programs only nominate candidate witnesses---matrix isomorphisms, path disjointness, relabellings, and bit inclusions---while the Lean kernel independently verifies every numerical obligation by pure reduction, with no \texttt{sorry}, no custom axioms, and no \texttt{native\_decide}.
+The main theorems and finite sharpness witnesses listed in Table~\ref{tab:evidence} are formally verified in pure Lean 4.36.0 core, with no Mathlib or external library dependencies. Graphs are represented as symmetric, irreflexive Boolean adjacency relations on $\mathrm{Fin}\,n$, simple cycles as injective cyclic maps $\mathrm{Fin}\,L\to\mathrm{Fin}\,n$ preserving adjacency around the cycle, and treewidth and pathwidth directly via chordal elimination orders (\texttt{EliminationOrder} / \texttt{EliminationCertificate}, proved equivalent in Lean) and interval bag sequences (\texttt{PathDecomposition}). In every finite-state proof, external programs only nominate candidate witnesses---matrix isomorphisms, path disjointness, relabellings, and bit inclusions---while the Lean kernel independently verifies every numerical obligation by pure reduction, with no \texttt{sorry}, no custom axioms, no \texttt{native\_decide}, and only finite heartbeat budgets across all source files.
 
-A full-repository axiom check using Lean's \texttt{Lean.collectAxioms} confirms that all 381 modules (673\,518 declarations, including 75 audited headline theorems) depend exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. To keep verification memory-friendly on standard laptops, the treewidth-four proof is sharded into 270 serially compiled modules (peak RSS $1.22$~GiB, slowest shard $115$~s), and the entire repository builds serially within $2.62$~GiB via the companion script \texttt{verify.sh}. Reproducible C++20 sources for the separate minimum-order exclusions and width-five computations are included in the repository's \texttt{computational/} directory. The compact edge lists in the appendix allow direct, independent verification of all five sharpness graphs.
+A full-repository axiom check using Lean's \texttt{Lean.collectAxioms} confirms that all 381 modules (673\,518 declarations, including 75 audited headline theorems) depend exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. To keep verification memory-friendly on standard laptops, the treewidth-four proof is sharded into 270 serially compiled modules (peak RSS $1.22$~GiB, slowest shard $115$~s), and the entire repository builds and audits cleanly via \texttt{verify.sh} within $2.62$~GiB. Table~\ref{tab:evidence} maps every main statement in this paper to its exact evidence category, distinguishing Lean-verified theorems and witnesses from elementary prose corollaries and external C++20 computations (all packaged in \texttt{computational/}).
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth} l >{\raggedright\arraybackslash}p{0.51\textwidth}@{}}
+\toprule
+Paper statement & Evidence & Lean declaration / source\\
+\midrule
+$\tw\le3 \Rightarrow C_4/C_8/C_{16}$; 34v witness & Lean 4 & \texttt{Round5Proof.WidthThree.four\_eight\_or\_sixteen}, \texttt{Obstruction}\\
+$\tw(G-v)\le2$ (cubic $v$) $\Rightarrow C_4/C_8$ & Lean 4 & \texttt{Round5Proof.four\_or\_eight\_of\_width\_two\_cubic\_deletion}\\
+Peeling width $\le4$ (cubic $v$) $\Rightarrow C_4/C_8$ & Lean 4 & \texttt{Round6Search.four\_or\_eight\_of\_peeling\_width\_le\_four}\\
+$\pw\le3 \Rightarrow C_4/C_8$; min order $10$ & Lean 4 & \texttt{Round6Proof.pathwidth\_le\_three\_four\_or\_eight}, \texttt{pathwidth\_three\_square\_free\_minimum\_order}\\
+$\pw\le4 \Rightarrow C_4/C_8/C_{16}$; 33v $K_5$-minor & Lean 4 & \texttt{Round6Proof.pathwidth\_le\_four\_four\_eight\_or\_sixteen}, \texttt{SharpFour}\\
+Minor-model $\tw$ bound; apex $\tw$ bound & Lean 4 & \texttt{Round6Proof.MinorBound.width\_of\_minor}, \texttt{ApexWidth.of\_deletion}\\
+$\tw\le4$ \& apex-of-$\tw\le3 \Rightarrow C_4..C_{32}$ & Lean 4 & \texttt{Round7Proof.WidthFour.four\_eight\_sixteen\_or\_thirtytwo}, \texttt{four\_eight\_sixteen\_or\_thirtytwo\_of\_apex\_treewidth\_three}\\
+106v cubic \& 105v $\tw=4$ witnesses & Lean 4 & \texttt{Round6Proof.ApexBarrier}, \texttt{Round7Search.Minimum105}\\
+Girth $\le w+1$ ($w=3,4,5$); Petersen, Heawood & Lean 4 & \texttt{Round5Search}, \texttt{Round6Search.WidthFourGirth}, \texttt{Round7Search.WidthFiveGirth}\\
+Triangle-free $\tw\le4,5$; 30v witness & Lean 4 & \texttt{Round6Search.WidthFourGirth}, \texttt{Round7Search}, \texttt{TriangleFreeThirty}\\
+$\texttt{EliminationCertificate}\leftrightarrow\texttt{EliminationOrder}$ & Lean 4 & \texttt{Round7Search.certificate\_iff\_eliminationOrder}\\
+Prop.~\ref{prop:linear} forward ($\pw\Rightarrow$ run, $\tw\le\pw$) & Lean 4 & \texttt{Round6Proof.PathDecomposition.linearRun}, \texttt{.eliminationOrder}\\
+Minimal-counterexample bounds \& ports & Lean 4 & \texttt{Structural.MinimalCounterexample}, \texttt{conjecture\_iff\_three\_port\_path}\\
+Even subgraph of size $2^k$; $Z_G$ identity & Lean 4 & \texttt{Algebraic.exists\_evenSubgraph\_pow\_two}, \texttt{evenWeightCoeff\_contract}\\
+10,650v cubic degrees \& explicit $C_{128}$ & Lean 4 & \texttt{Counterexample.Periodic.voltage\_cubic}, \texttt{.voltage\_has\_C128}\\
+\midrule
+Prop.~\ref{prop:linear} converse; $34t$, $106t$ rings & Prose & Elementary corollaries proved in Sections~\ref{sec:orders}, \ref{sec:three}, \ref{sec:four}\\
+Min orders $34,33,105/106,30,24$ & Ext.\ C++ & \texttt{computational/}: \texttt{minimum\_literal}, \texttt{r6\_path\_transfer}, \texttt{r6\_minimum}, \texttt{r7\_pw5\_*}\\
+$\pw\le5\Rightarrow C_4/C_8/C_{16}$; $\ge3$ triangles ($\tw\le5$) & Ext.\ C++ & \texttt{computational/}: \texttt{r7\_pw5\_transfer}, \texttt{r7\_pw5\_graft\_*}\\
+80v $\tw=5$; cages; cycle counts; 10,650v short & Ext.\ C++/Py & \texttt{computational/}: \texttt{verify\_graph80\_tw5.py}, \texttt{r7\_tw5\_named}, \texttt{r7\_tw5\_cages.txt}\\
+\bottomrule
+\end{tabular}
+\caption{Evidence classification for all main results in this paper.}\label{tab:evidence}
+\end{table}
 
 For $w\ge3$ let $f(w)$ denote the least universal upper bound on the first dyadic length at treewidth at most $w$, allowing infinity. Define $p(w)$ for pathwidth and $t(w)$ for triangle-free graphs analogously. All three definitions impose $\delta\ge3$.
 \begin{enumerate}
@@ -431,13 +463,16 @@ There are 29 bags of size five and a final bag of size four. Checking that adjac
 \paragraph{Companion repository.}
 All Lean 4 proofs, finite certificates, axiom-checking gates (\texttt{verify.sh}, \texttt{VerifyAllAxioms.lean}, \texttt{Audit.lean}), and reproducible C++20 verifiers (\texttt{computational/}) are publicly archived at \url{https://github.com/feixing-Aemeath/erdos-gyarfas-lean4}. Specifically, treewidth~$\le3$ and width-$2$ cubic deletions reside in \texttt{ErdosGyarfas/Round5Proof.lean}; pathwidth~$\le3,4$ and the 106-vertex witness in \texttt{Round6Proof.lean}; peeling width~$\le4$ and width-$4$ girth/triangle-free results in \texttt{Round6Search.lean}; full treewidth~$\le4$ in \texttt{Round7Proof.lean} (with shards \texttt{Round7TW4*.lean}); width-$5$ girth/triangle-free results and the 105-vertex witness in \texttt{Round7Search.lean}; and the global structural, algebraic, and extremal results in \texttt{Structural.lean}, \texttt{Algebraic.lean}, and \texttt{Counterexample.lean}.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
 \bibitem{erdos} P. Erd\H{o}s, Some old and new problems in various branches of combinatorics, \emph{Discrete Math.} \textbf{165--166} (1997), 227--231. \href{https://doi.org/10.1016/S0012-365X(96)00173-2}{doi:10.1016/S0012-365X(96)00173-2}.
 \bibitem{mark} K. Markstr\"om, Extremal graphs for some problems on cycles in graphs, \emph{Congr. Numer.} \textbf{171} (2004), 179--192.
 \bibitem{ver} J. Verstra\"ete, Unavoidable cycle lengths in graphs, \emph{J. Graph Theory} \textbf{49} (2005), 151--167. \href{https://doi.org/10.1002/jgt.20072}{doi:10.1002/jgt.20072}.
 \bibitem{salehi} P. Salehi Nowbandegani and H. Esfandiari, An experimental result on the Erd\H{o}s--Gy\'arf\'as conjecture in bipartite graphs, \emph{14th Workshop on Graph Theory: Colourings, Independence and Domination}, Szklarska Por\k{e}ba, 2011.
 \bibitem{hk} C. C. Heckman and R. Krakovski, Erd\H{o}s--Gy\'arf\'as conjecture for cubic planar graphs, \emph{Electron. J. Combin.} \textbf{20}(2) (2013), P7. \href{https://doi.org/10.37236/3252}{doi:10.37236/3252}.
+\bibitem{exoo} G. Exoo, Three graphs and the Erd\H{o}s--Gy\'arf\'as conjecture, 2014. \href{https://arxiv.org/abs/1403.5636}{arXiv:1403.5636}.
 \bibitem{gs} Y. Gao and S. Shan, Erd\H{o}s--Gy\'arf\'as conjecture for $P_8$-free graphs, \emph{Graphs Combin.} \textbf{38} (2022), article 168. \href{https://doi.org/10.1007/s00373-022-02578-9}{doi:10.1007/s00373-022-02578-9}.
+\bibitem{hs} X. Hu and J. Shen, The Erd\H{o}s--Gy\'arf\'as conjecture for $P_{10}$-free graphs, 2023. \href{https://arxiv.org/abs/2308.05675}{arXiv:2308.05675}.
+\bibitem{hss} A. Hegde, R. B. Sandeep, and P. Shashank, Erd\H{o}s--Gy\'arf\'as conjecture for $P_{13}$-free graphs, 2024. \href{https://arxiv.org/abs/2410.22842}{arXiv:2410.22842}.
 \bibitem{dd} G. Ducoffe and B. Dumitru, Towards a more structured search for Erd\H{o}s--Gy\'arf\'as counter-examples, 2026. \href{https://arxiv.org/abs/2609.28594}{arXiv:2609.28594}.
 \bibitem{liu} H. Liu and R. Montgomery, A solution to Erd\H{o}s and Hajnal's odd cycle problem, \emph{J. Amer. Math. Soc.} \textbf{36} (2023), 1191--1234. \href{https://doi.org/10.1090/jams/1018}{doi:10.1090/jams/1018}.
 \end{thebibliography}

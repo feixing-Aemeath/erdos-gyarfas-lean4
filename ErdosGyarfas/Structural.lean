@@ -1690,7 +1690,7 @@ private def fourClauses (e01 e02 e03 e12 e13 e23 : Bool) : Bool :=
 
 -- Exhaust the unordered edge bits with reduction in the Lean kernel.
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 400000 in
 private theorem fourCoreCertificate : ∀ e01 e02 e03 e12 e13 e23 : Bool,
     fourClauses e01 e02 e03 e12 e13 e23 = true →
     e01.toNat + e02.toNat + e03.toNat + e12.toNat + e13.toNat + e23.toNat ≤ 4 := by decide
@@ -1736,7 +1736,7 @@ private def sixClauses (e01 e02 e03 e04 e05 e12 e13 e14 e15 e23 e24 e25 e34 e35 
 
 -- Exhaust the unordered edge bits with reduction in the Lean kernel.
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 16000000 in
 private theorem sixCoreCertificate : ∀ e01 e02 e03 e04 e05 e12 e13 e14 e15 e23 e24 e25 e34 e35 e45 : Bool,
     sixClauses e01 e02 e03 e04 e05 e12 e13 e14 e15 e23 e24 e25 e34 e35 e45 = true →
     e01.toNat + e02.toNat + e03.toNat + e04.toNat + e05.toNat + e12.toNat +
@@ -2945,7 +2945,7 @@ private theorem checkRange_merge {test : Nat → Bool} {lo k : Nat}
   simp [checkRange, h1, h2]
 
 section
-set_option maxHeartbeats 0
+set_option maxHeartbeats 8000000
 set_option maxRecDepth 100000
 private theorem base_00 : checkRange covered 0 10 = true := by decide
 private theorem base_01 : checkRange covered 1024 10 = true := by decide
@@ -4689,7 +4689,7 @@ end ErdosGyarfas.Structural.ElevenCertificate
 namespace ErdosGyarfas.Structural.ElevenCertificate
 
 section
-set_option maxHeartbeats 0
+set_option maxHeartbeats 8000000
 set_option maxRecDepth 100000
 private theorem layer0ok : checkLayer 0 = true := by decide
 private theorem layer1ok : checkLayer 1 = true := by decide

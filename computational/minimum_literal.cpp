@@ -6,6 +6,7 @@
 #include <array>
 #include <bit>
 #include <cassert>
+#include <cstdint>
 #include <ctime>
 #include <fstream>
 #include <iostream>

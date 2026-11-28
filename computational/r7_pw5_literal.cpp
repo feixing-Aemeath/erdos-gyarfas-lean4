@@ -1,5 +1,6 @@
 // Literal-graph cross-check of every retained pathwidth-five profile.
 #define R7_PW5_EMBED
+#include <cstdint>
 #include "r7_pw5_transfer.cpp"
 struct Literal{
  int n=W;array<Long,62> row{};array<int,W> slots{0,1,2,3,4};
