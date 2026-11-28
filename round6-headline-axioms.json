@@ -1,0 +1,497 @@
+{
+  "expected_count": 61,
+  "observed_count": 61,
+  "missing": [],
+  "unexpected_names": [],
+  "nonstandard_axioms": [],
+  "unparsed_output": "",
+  "results": [
+    {
+      "theorem": "ErdosGyarfas.Round5Proof.WidthThree.four_eight_or_sixteen",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round5Proof.erdos_gyarfas_of_treewidth_le_three",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round5Proof.Obstruction.cubic_width_three_obstruction",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round5Proof.Obstruction.deletion_not_width_two",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round5Proof.four_or_eight_of_width_two_cubic_deletion",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round5Proof.Elimination.no_width_two_of_min_degree_three",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.pathwidth_le_three_four_or_eight",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.pathwidth_three_square_free_witness",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.pathwidth_three_square_free_minimum_order",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.pathwidth_le_four_four_eight_or_sixteen",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.erdos_gyarfas_of_pathwidth_le_four",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.pathwidth_four_sharp",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.SharpFour.no_treewidth_three",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.MinorBound.width_of_minor",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.ApexBarrier.cubic_deletion_obstruction",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.ApexBarrier.no_pathwidth_four",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.PathDecomposition.eliminationOrder",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Proof.ApexWidth.of_deletion",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Search.four_or_eight_of_peeling_width_le_four",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Search.three_port_obstruction_of_peeling_width_le_four",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Search.WidthFourGirth.triangle_square_or_pentagon_of_width_four",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Search.PetersenSharp.petersen_width_four_girth_five",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Search.WidthFourGirth.triangle_square_or_octagon_of_width_four",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round6Search.WidthFourGirth.four_or_eight_of_triangle_free_width_four",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.exists_minimalCounterexample",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.eleven_vertex_c4c8free_degree_sum",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.eleven_vertex_bound_sharp",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.MinimalCounterexample.edge_bound_of_twelve_le",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.MinimalCounterexample.cubic_count_of_thirty_seven_le",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.EdgeContraction.edge_on_power_succ_cycle",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.conjecture_iff_nonbipartite",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.conjecture_iff_one_port",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.conjecture_iff_three_port_path",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.opposite_two_ports_of_conjecture",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.periodic_rectangle_criterion",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Structural.periodic_partial_matching_hasPower",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round4Proof.SeriesParallelPorts.four_or_eight_of_cubic_deletion",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.exists_evenSubgraph_dyadic_at_rank",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.exists_evenSubgraph_pow_two",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.hasCycleOfLen_of_evenSubgraph_lt_twice_girth",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.hasPowerCycle_of_girth_gt_rank_power",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.markedCircuitCount_odd_iff_marked_circuit",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.randomCut_trace_sum",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.exists_marked_detour_iff_cycle",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.hasSimpleDyadicCycle_of_local_capacity",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.hasEight_of_local_subcubic",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.hasEight_of_bipartite_local_capacity",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.heawoodIncidence_deleteEdge_hasEight",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Algebraic.evenWeightCoeff_contract",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.iGraph_subgraph_has_C4_or_C8",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.MixedExpansion.ten_gadgets_force_C64",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.PortParity.cubic_three_ports_monochrome",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.TutteCoxeter.nineteen_le_largeCount",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.Periodic.voltage_cubic",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.Periodic.voltage_has_C128",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.disproof_of_onePort_avoiding_powers",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.disproof_of_bipartite_twoPort_avoiding_powers",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Counterexample.disproof_of_singleEdge_subdivision",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round4Search.cubic_peeling_four_prefix",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round4Search.threePort_at_most_seven_square_or_two",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "ErdosGyarfas.Round5Search.triangle_or_square_of_width_three",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "pass": true
+}

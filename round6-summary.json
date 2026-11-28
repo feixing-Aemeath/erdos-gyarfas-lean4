@@ -1,0 +1,36 @@
+{
+  "commit": "4308bb6171aaaf7b5303689273907ef9ce0f301b",
+  "build": {
+    "exit_code": 0,
+    "elapsed_seconds": 690.189,
+    "maxrss_kib": 1290672
+  },
+  "headline_axioms": {
+    "expected_count": 61,
+    "observed_count": 61,
+    "missing": [],
+    "unexpected_names": [],
+    "nonstandard_axioms": [],
+    "unparsed_output": "",
+    "pass": true
+  },
+  "checks": {
+    "types": {
+      "exit_code": 0,
+      "elapsed_seconds": 0.381
+    },
+    "all_round6_axioms": {
+      "exit_code": 0,
+      "elapsed_seconds": 7.03
+    }
+  },
+  "all_round6_axioms": {
+    "declaration_count": 10158,
+    "kind": "summary",
+    "proof_count": 7766,
+    "search_count": 2392
+  },
+  "cached_old_olean_count": 8,
+  "changed_old_oleans": [],
+  "tracked_diff_exit_code": 0
+}

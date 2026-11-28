@@ -1,0 +1,209 @@
+{
+  "ten": {
+    "vertices": 10,
+    "edges": 15,
+    "degrees": {
+      "3": 10
+    },
+    "connected": true,
+    "bags": 7,
+    "maximum_bag_size": 4,
+    "certified_pathwidth_upper_bound": 3,
+    "cycle_counts": {
+      "4": 0,
+      "8": 9
+    }
+  },
+  "thirty_three": {
+    "vertices": 33,
+    "edges": 50,
+    "degrees": {
+      "3": 32,
+      "4": 1
+    },
+    "connected": true,
+    "bags": 30,
+    "maximum_bag_size": 5,
+    "certified_pathwidth_upper_bound": 4,
+    "cycle_counts": {
+      "4": 0,
+      "8": 0,
+      "16": 429
+    },
+    "K5_minor": {
+      "branch_sizes": [
+        11,
+        1,
+        5,
+        2,
+        14
+      ],
+      "minor_min_degree": 4
+    },
+    "exact_treewidth": 4,
+    "exact_pathwidth": 4
+  },
+  "one_hundred_six": {
+    "vertices": 106,
+    "edges": 159,
+    "degrees": {
+      "3": 106
+    },
+    "connected": true,
+    "cycle_counts": {
+      "4": 0,
+      "8": 0,
+      "16": 0
+    },
+    "explicit_C32_valid": true,
+    "deletion_0_treewidth_upper_bound": 3,
+    "treewidth_upper_bound_by_reinserting_0": 4,
+    "independent_treewidth_lower_minor": {
+      "branch_sizes": [
+        8,
+        9,
+        9,
+        8,
+        14,
+        12,
+        22,
+        14,
+        4,
+        6
+      ],
+      "minor_min_degree": 4,
+      "trial": 0,
+      "groups": [
+        [
+          0,
+          1,
+          2,
+          7,
+          47,
+          53,
+          56,
+          58
+        ],
+        [
+          6,
+          14,
+          16,
+          18,
+          21,
+          25,
+          26,
+          28,
+          29
+        ],
+        [
+          17,
+          23,
+          24,
+          27,
+          30,
+          61,
+          67,
+          70,
+          74
+        ],
+        [
+          19,
+          20,
+          22,
+          31,
+          34,
+          39,
+          42,
+          43
+        ],
+        [
+          3,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          38,
+          40,
+          41,
+          44
+        ],
+        [
+          32,
+          33,
+          35,
+          36,
+          37,
+          45,
+          91,
+          101,
+          102,
+          103,
+          104,
+          105
+        ],
+        [
+          48,
+          49,
+          50,
+          51,
+          52,
+          60,
+          62,
+          63,
+          64,
+          65,
+          66,
+          68,
+          71,
+          72,
+          90,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          99
+        ],
+        [
+          46,
+          54,
+          55,
+          57,
+          59,
+          76,
+          77,
+          80,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88
+        ],
+        [
+          69,
+          73,
+          82,
+          89
+        ],
+        [
+          75,
+          78,
+          79,
+          81,
+          98,
+          100
+        ]
+      ]
+    },
+    "exact_treewidth": 4,
+    "deletion_0_exact_treewidth": 3
+  },
+  "elapsed_seconds": 0.08835287299996253
+}
