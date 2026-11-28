@@ -1,0 +1,444 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\EG}{Erd\H{o}s--Gy\'arf\'as}
+\setlength{\emergencystretch}{1.6em}
+\title{The \EG\ conjecture\\for graphs of treewidth at most four}
+\author{}
+\date{}
+\makeatletter
+\renewcommand{\maketitle}{\begin{center}\LARGE\@title\par\end{center}\medskip}
+\makeatother
+\hypersetup{pdftitle={The Erdős–Gyárfás conjecture for graphs of treewidth at most four}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Every nonempty finite simple graph of minimum degree at least three and treewidth at most four contains a cycle of length $4$, $8$, $16$, or $32$. In particular, the same bound holds whenever deleting a single vertex (of arbitrary degree) leaves treewidth at most three. The bound $32$ is sharp, attained by a cubic graph on $106$ vertices and by a $105$-vertex graph with one quartic vertex. For treewidth at most three the sharp bound is $16$, attained at order $34$; for pathwidth at most three and four the sharp bounds drop to $8$ and $16$, attained at order $10$ (proved to be the minimum square-free order) and order $33$ (with treewidth four), respectively.
+
+For treewidth at most $3,4,5$, the girth is at most $4,5,6$, and the sharp dyadic cycle bounds in triangle-free graphs are $4,8,16$. The Petersen and Heawood graphs attain the latter two girth bounds, and a $30$-vertex cubic graph of treewidth five attains the length-$16$ bound. Deleting a cubic vertex so that the remainder has either treewidth at most two or deficient-frontier peeling width at most four already forces a $4$- or $8$-cycle. Without width restrictions, we improve the minimal-counterexample bounds of Ducoffe and Dumitru to $m\le2n-6$ ($n\ge12$) and $3c\ge2n+7$ ($n\ge37$), and prove that every nonempty graph with $\delta(G)\ge3$ contains a nonempty even subgraph of power-of-two size. All universal theorems and finite sharpness witnesses are formally verified in Lean 4.36.0 with no external library dependencies.
+\end{abstract}
+
+\section{Introduction}
+In 1995 Erd\H{o}s and Gy\'arf\'as asked whether every finite graph of minimum degree at least three contains a cycle of power-of-two length \cite{erdos}. We work with nonempty simple graphs. All cycles are simple, with no requirement that they be induced. Write $C_j\subseteq G$ for the presence of a $j$-cycle. The possible dyadic lengths start at four.
+\begin{theorem}\label{th:main}
+If $\delta(G)\ge3$ and $\tw(G)\le4$, then $G$ contains $C_4$, $C_8$, $C_{16}$ or $C_{32}$. Each upper bound in Table~\ref{tab:main} is sharp.
+\end{theorem}
+
+Markstr\"om's computations on cubic graphs exhibited the failure of forcing a square or octagon in general \cite{mark}. Verstra\"ete studied sets of unavoidable cycle lengths under average-degree hypotheses \cite{ver}. Liu and Montgomery proved that a sufficiently large constant average degree forces a dyadic cycle \cite{liu}. Salehi Nowbandegani and Esfandiari investigated the bipartite case computationally \cite{salehi}. Heckman and Krakovski proved the conjecture for 3-connected cubic planar graphs \cite{hk}, and Gao and Shan proved that induced-$P_8$-free graphs of minimum degree three contain a square or octagon \cite{gs}. Ducoffe and Dumitru studied a counterexample of least order and then least size \cite{dd}. Their odd-cycle lemma and reduction to one exceptional vertex enter Section~\ref{sec:global}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcll@{}}
+\toprule
+Class & Sharp upper length & Verified example & Least order and evidence\\
+\midrule
+$\tw\le3$ &16&34, cubic&34, exhaustion\\
+$\tw\le4$ &32&105, one vertex of degree four&105, exhaustion\\
+$\tw\le4$, cubic&32&106, cubic&106, exhaustion\\
+$\pw\le3$ &8&10, cubic&10, theorem\\
+$\pw\le4$ &16&33, $\tw=\pw=4$&33, exhaustion\\
+Triangle-free, $\tw\le3$ &4&$K_{3,3}$, elementary& ---\\
+Triangle-free, $\tw\le4$ &8&Petersen& ---\\
+Triangle-free, $\tw\le5$ &16&30, cubic, $\tw=5$&30, exhaustion\\
+\bottomrule
+\end{tabular}
+\caption{All graphs are nonempty with $\delta(G)\ge3$. Each verified example establishes tightness of the upper cycle length; the final column lists the smallest order attaining that first dyadic length (proved directly at $\pw\le3$ and determined by exhaustive search in the remaining cases).}\label{tab:main}
+\end{table}
+
+The transition from treewidth three to treewidth four is governed by how a simple cycle can traverse a small separator. Across a three-vertex separator, a cycle can switch sides only twice, so each side contributes at most a single path. Across a four-vertex separator, a cycle can switch sides four times, forcing us to track pairs of vertex-disjoint paths \emph{simultaneously}. To keep the resulting finite closure compact enough for kernel verification, we work with an asymmetric invariant: boundary degrees are tracked by upper bounds (sound for degree-deficiency rejections), whereas realizable path-forests are tracked by lower bounds (sound for cycle detections). Because these two directions are monotone, intermediate states can be weakened and collapsed without sacrificing soundness.
+
+\section{Elimination, frontiers and lower bounds}\label{sec:orders}
+An elimination order of width $w$ consists of a linear ordering of $V(G)$ together with a chordal supergraph $K\supseteq G$ in which the later neighbors of every vertex form a clique of size at most $w$. The extra edges of $K$ serve only to locate bags; in particular, if every internal vertex of an $x$--$y$ path precedes both endpoints, then $xy\in E(K)$, as one sees by repeatedly shortcutting the earliest internal vertex.
+
+A tree decomposition covers every vertex and both ends of each edge by bags on a tree, with the bags of any vertex forming a connected subtree. Its width is the largest bag size minus one. The elimination and bag definitions give the same treewidth. From an order take each vertex together with its later neighbors as a bag, attaching it to the bag of its earliest later neighbor when one exists. That bag contains all its later neighbors. The resulting trees may be joined at their roots. Conversely, complete each bag to a clique, remove leaf bags contained in their neighbor, and eliminate vertices unique to a remaining leaf. Their later neighbors belong to that bag. Iteration finishes in the last bag. The first vertex of an elimination order shows $\delta(G)\le\tw(G)$.
+
+A path decomposition is a sequence of bags of size at most $w+1$ with the same covering properties and with interval occurrence for each vertex. Its minimum width is $\pw(G)$.
+\begin{proposition}\label{prop:linear}
+For $|V(G)|\ge w$, a path decomposition of width at most $w$ is equivalent to a complete run with $w$ active vertices. Start with $w$ distinct vertices. Introduce a fresh vertex and immediately forget one of the $w+1$ vertices, possibly the new one itself. A forgotten vertex must have all its neighbors among those already introduced. The last $w$ active vertices close the run. In particular $\tw(G)\le\pw(G)$.
+\end{proposition}
+\begin{proof}
+Order vertices by the first bag in which they appear, breaking ties arbitrarily. Start with the first $w$. After an introduction there are $w+1$ candidates to retain. If another vertex $y$ is to arrive, its first bag cannot contain all the candidates as well as $y$. A candidate missing there has ended its interval. No vertex still to be introduced can be adjacent to it, since their intervals cannot meet. Forget this candidate. On the last step any candidate may be forgotten, including the newly arrived vertex itself. Conversely take the initial and final frontiers and the intermediate bags just after each introduction. Occurrences are consecutive. For an edge, its earlier end must still be present when the later end arrives, unless they start together. Thus these bags cover the edges. A path is a tree, and graphs of order smaller than $w$ fit in one bag.
+\end{proof}
+
+\begin{proposition}\label{prop:minor}
+If a nonempty family of disjoint connected branch sets in $G$ has each member adjacent to at least $d$ other members, then every elimination order of $G$ has width at least $d$. In particular a $K_5$ minor forces treewidth at least four.
+\end{proposition}
+\begin{proof}
+In the bag tree the bags meeting a connected branch set form a subtree because each edge of a spanning tree of the branch set gives an intersection of two vertex subtrees. Root the bag tree and choose a branch subtree whose top is deepest. Every neighboring branch subtree meets it by an edge bag. The path from the top of the neighbor to a point of intersection passes through the chosen top. Its bag thus meets the chosen branch set and at least $d$ distinct others, requiring $d+1$ vertices.
+\end{proof}
+Adding a deleted vertex $v$ to every bag gives
+\begin{equation}\label{eq:apex}\tw(G)\le\tw(G-v)+1.\end{equation}
+In order language place $v$ last and join it to every vertex of the completion.
+
+In a \emph{peeling schedule}, one vertex of current degree at most two is deleted at each step until the graph is empty. Its width is the maximum, over all residual graphs including the initial graph, of the number of remaining vertices of degree at most two. Unlike pathwidth---whose active bags separate processed from future vertices---this peeling width measures the size of the low-degree frontier in the residual graph.
+
+\section{Deleting a cubic vertex}\label{sec:peel}
+Let $v$ have exactly three neighbors, called the ports $S$, and put $H=G-v$. Then $d_H(x)+\mathbf1_S(x)\ge3$ for all $x$. A cycle through $v$ consists of a simple path in $H$ between distinct ports together with the two incident edges of $v$. A two-edge port path suffices for a square even if its middle vertex is the third port.
+\begin{theorem}
+If $\delta(G)\ge3$ and a cubic vertex has a deletion of treewidth at most two or peeling width at most four, then $G$ contains $C_4$ or $C_8$.
+\end{theorem}
+\begin{proof}
+Suppose that $H$ has neither cycle and that no vertex has two marked neighbors, where the marks are the ports. We give the finite recurrences, since they use quite different frontiers.
+
+At width two start a two-terminal piece with an actual edge or a vacant edge. Either terminal can be marked. Series composition identifies one end of each piece, and parallel composition identifies both corresponding ends. These operations suffice directly for an elimination order. Complete to a 2-tree by adjoining each earlier vertex on a later edge. At a triangle with new vertex $x$ combine the pieces on the two sides incident with $x$ in series, and superpose the resulting piece with any others on the old side. Real or vacant edges on the sides select just the original edges. The root side supplies its own edge choice. This description includes disconnected pieces.
+
+For each terminal store its mark, degree capped at three, and number of marked neighbors (at most one). Also store the number of interior marks and the set of terminal path lengths from one to seven. At a series vertex add the two contributions to its degree and marked-neighbor count, check the degree after adding its mark, transfer its mark to the interior and take all sums of path lengths. In parallel add the boundary counts, sum interior marks and take the union of path masks. Reject a repeated terminal edge, more than three marks, a second marked neighbor, or two paths on opposite sides whose lengths sum to four or eight. Series creates no crossing cycle. In parallel the paths have disjoint interiors. Starting with the eight marked edge choices, repeatedly apply the ordered operations until the set ceases to grow. This gives 276 ordered states and none satisfies the final degree inequalities at both ends.
+
+For peeling, work backwards from the empty graph. Adjoin a vertex with zero, one or two distinct old neighbors chosen in every possible way. Keep a graph if its deficient frontier has at most four vertices and it avoids $C_4,C_8$. Identify isomorphic graphs. A cycle persists on further growth, and the frontier is tested at precisely the residual graph to which the given schedule applies. These steps give 586 nonempty intermediate graphs. In each test every choice of three distinct ports against the degree inequality. Up to isomorphism the eligible remainders are a triangle, two graphs of order seven, and two of order eight. Every eligible marking has two ports with a common neighbor. The finite steps use injective walks of the target lengths with the last edge closing, and comparisons of adjacency matrices up to permutation. Induction along the reversed schedule puts every eligible $H$ in the list. Restoring $v$ closes the promised square.
+\end{proof}
+
+\section{Three-terminal separators and linear decompositions}\label{sec:three}
+\begin{theorem}\label{th:three}
+If $\delta(G)\ge3$ and $\tw(G)\le3$, then $G$ contains $C_4$, $C_8$ or $C_{16}$.
+\end{theorem}
+\begin{proof}
+Start with the last three vertices of an elimination order, completing them to a triangle. Insert the other vertices in reverse order. The prescribed later neighbors already form a clique. Every clique of size at most three in a 3-tree lies in a triangle, by induction on its construction. Add the next vertex on such a triangle. This gives a spanning 3-tree. In the rooted construction an old face $abc$ can receive arbitrarily many independent branches. A new vertex $x$ on $abc$ produces exactly the other three faces $xbc,axc,abx$. Distinct branches have disjoint interiors. Assign each original edge to its earlier endpoint, except for edges of the root triangle, which are assigned at the end.
+
+A simple cycle using edges on both sides of $abc$ changes sides an even positive number of times at distinct boundary vertices. Thus it uses a single arc on either side. A terminal path is specified by its endpoints, whether it uses the remaining terminal internally, and its length. When three children are joined inside a four-vertex bag one also needs pairs of vertex-disjoint paths. If drawn from different pieces, two such systems can be joined at their specified endpoints because injectivity inside each system and disjointness off the bag make this a test on at most four labels.
+
+Here a literal catalogue suffices. A chart maps the ordered terminals to the actual face and maps the interior vertices bijectively to the piece interior. Its adjacency matrix specifies precisely the owned edges. Start with isolated terminals. For a parallel join identify the three matching labels. For a fork start with one of the eight stars at $x$, attach the three faces in the displayed order and forget $x$. Check its degree once its last incident edge is present. At each stage list simple cycles of the target lengths in the union. If there is none, compare the full matrix up to a permutation fixing the named terminals. Store an explicit cyclic vertex list or a relabelling, or the deficient vertex at a degree test. Repeat these rules until no new matrix occurs.
+There are 62 labelled terminal models, 20 up to the action of $S_3$, and at most 15 interior vertices per model. After the first and second child the intermediate tables have 134 and 292 entries. The complete verification has
+\[
+ 62^2+8\cdot62+134\cdot62+292\cdot62+62\cdot8=31\,248
+\]
+ordered cases, including the eight root edge masks for each triple. Every one of the 103 degree-eligible root completions has a target cycle. To pass from a table entry to $G$, compose its chart with the relabelling supplied by the entry. A cyclic list remains injective and each of its edges is an original edge. The empty chart, the parallel and fork rules, and the root test prove the theorem by induction on the rooted construction, of any size.
+\end{proof}
+
+A cubic witness on 34 vertices has a width-three order and no square or octagon. One 16-cycle in its labelling is
+\[
+(6,3,0,2,5,1,16,7,11,8,12,9,13,15,14,24).
+\]
+Its treewidth is three by minimum degree. Every single-vertex deletion has width at least three by Section~\ref{sec:peel}, and width at most three by restricting its bags. Direct enumeration gives 195 cycles of length 16. Remove the edge $\{16,32\}$. The remaining ports are at distance eight and the block contains 51 cycles of length 16. Join $t\ge2$ copies cyclically by single edges between successive ports. A cycle using a joining edge traverses all $t$ pieces and has length at least $9t>16$. The ring has width at most three. To construct its decomposition, start with the cycle on the $2t$ ports, glue the original width-three graphs to their respective port edges along bags containing the two ends, then discard the old port edges. Minimum degree gives equality. Thus the $34t$-vertex rings have first dyadic length 16.
+
+\begin{theorem}\label{th:linear}
+Under the same degree hypothesis, $\pw(G)\le3$ forces $C_4$ or $C_8$, and $\pw(G)\le4$ forces $C_4,C_8$ or $C_{16}$.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:linear}. Introduce one vertex, choose the vertex to forget, and choose its edges to the $w$ surviving terminals. All other frontier edges remain unassigned until an endpoint is forgotten or the root is reached. Thus a step adds just a star. Test the departing degree and any newly created target cycle. With no sibling pieces to superpose, width three closes on eight models. There are $8\cdot4\cdot8+8\cdot8=320$ tests, of which 193 fail by degree, 109 give a cycle and 18 continue to a model.
+
+At width four there are six possible endpoint pairs, four choices of the other terminals allowed on each single path, and three matchings for a disjoint pair of arcs. Recording their realizable lengths and capped degrees gives 357 profiles up to symmetry. The independent graph calculation uses 370 literal representatives. For every model try five departing vertices and sixteen stars, plus all 64 final edge masks. Of $53\,280$ cases, $27\,322$ fail by degree, $24\,856$ give a cycle, and $1\,102$ identify a step successor. These are again matrix isomorphisms of entire pieces. Induction along the run proves both assertions.
+\end{proof}
+
+\begin{lemma}\label{lem:oct}
+A square-free graph of minimum degree at least three containing an octagon has at least ten vertices.
+\end{lemma}
+\begin{proof}
+Write the rim as $\mathbb Z/8$. Suppose there is at most one further vertex $z$. A distance-three chord makes a square. The possible chords are therefore $S_i=i(i+2)$ and diameters $D_i=i(i+4)$.
+
+First suppose there is no diameter. Two consecutive starts $i,i+1$ of short chords make a square on $i,i+1,i+3,i+2$. Thus there are at most four starts. Four must alternate, and their four chords themselves form a square. So there are at most three chords. Some parity class then has at most one chord among its four possible short chords, which form a four-cycle on that class. Two consecutive vertices of that four-cycle have no incident chord. Both need $z$ as a third neighbor. They already have a common intervening rim neighbor, giving a square.
+
+If a diameter occurs, rotate so that $D_0$ occurs. Diameters $D_1,D_3$ make squares with it. A short chord shortcutting either four-edge rim arc from 0 to 4 makes a three-edge path between them and hence a square. Only $S_3,S_7$ survive. If $D_2$ occurs, the same argument excludes both of these. All odd rim vertices then need $z$, giving a square. Without $D_2$, vertices 2 and 6 both require $z$. Both $S_3$ and $S_7$ must occur because the two ends of a missing chord would both need $z$ and already share a rim neighbor. Now neither 0 nor 4 can be adjacent to $z$, being two steps from 2. For each odd vertex, one of the paths $(1,7,6)$, $(7,1,2)$, $(3,5,6)$ and $(5,3,2)$ would close a square if that odd vertex were adjacent to $z$. Thus $z$ has only two possible neighbors, a contradiction.
+\end{proof}
+
+The ten-vertex witness has edges
+\[
+01,02,03,12,14,25,36,37,46,48,56,59,78,79,89 .
+\]
+It is cubic and square-free (each vertex pair has at most one common neighbor), and has octagon $(0,1,2,5,9,8,7,3)$. Path bags in order are $0123,1234,2345,3456,3457,4578,5789$. Theorem~\ref{th:linear} and Lemma~\ref{lem:oct} prove its minimum order universally.
+
+At width four a 33-vertex graph has 29 path bags of size five, no square or octagon, and the 16-cycle
+\[
+(0,1,2,6,5,4,9,11,12,14,18,22,32,24,10,3).
+\]
+Its five connected, pairwise adjacent branch sets are
+\[
+\begin{gathered}
+\{28,27,30,26,31,21,24,23,10,3,0\},\quad\{2\},\quad
+\{13,11,9,4,1\},\quad\{6,5\},\\
+\{32,29,25,22,20,16,18,12,19,14,17,15,8,7\}.
+\end{gathered}
+\]
+Hence $\pw=\tw=4$. The independent minimum-order searches retain depth (number of forgotten vertices) in the path search to exclude order at most 32, and the sum of child interior orders in the tree search to exclude order at most 33 for the 34-vertex example.
+
+\section{Four-terminal pieces and the proof of Theorem~\ref{th:main}}\label{sec:four}
+Put $\cL=\{4,8,16,32\}$. Four vertices $a,b,c,d$ on a separator can support a cycle whose pieces on one side connect $ab$ and $cd$ and whose pieces on the other connect $bc$ and $da$. Knowing separately that the first side has an $a$--$b$ path and a $c$--$d$ path would allow the two paths to share an interior vertex. It is their \emph{joint} existence, and their total length, that the other side can use.
+
+\subsection{Ownership of edges}
+Complete the last four vertices of an elimination order to a clique. Insert the other vertices in reverse order, each on a four-clique containing its prescribed clique of later neighbors. Such a four-clique exists by induction. A clique containing the most recently inserted vertex lies in its five-vertex bag, and a smaller clique in that bag extends to a four-clique there. This gives a rooted 4-tree on the same vertices. The case of exactly four vertices consists just of the root.
+
+A four-terminal piece owns no edges joining two of its terminals. It owns all edges incident with an interior vertex that were assigned in its descendant bags. Each original edge is assigned to the first of its ends to be forgotten, or to the final root. On a four-face $B$ arbitrarily many branches can be combined, two at a time, by a \emph{parallel} join. A branch based at $B$ inserts a vertex $x$. The bag $C=B\cup\{x\}$ has four other four-faces. On each such face combine all its children in parallel, then \emph{attach} the resulting child to $C$, one face at a time. An absent child contributes an empty piece. Finally add the actual spokes $xb$, $b\in B$, and \emph{forget} $x$. No vertex in a child interior occurs outside that child, since the bags containing it form a connected subtree. The children own disjoint edge sets, even where their faces overlap. At the root add the actual subset of its six possible edges.
+
+Postponing the spokes at $x$ until all four child faces are attached reduces each five-vertex bag to a sequence of binary joins followed by a single degree test. By the time $x$ is forgotten, every original edge incident with $x$ has appeared: earlier neighbors were handled in descendant bags, and all later neighbors lie in $B$. Parallel joins accommodate arbitrarily many sibling branches without enlarging the bag.
+
+\subsection{The invariant and its product}
+For an ordered bag $B$, a shape $(M,U)$ consists of a matching of terminal pairs $M$ and a set $U$ disjoint from its endpoints. A realization assigns one simple path to each pair, with the paths pairwise vertex-disjoint. A middle vertex is in the piece interior or is a terminal in $U$. Thus $U$ reserves allowable middle terminals. A path promised with this reservation may use a proper subset. In the exact calculation one can first distinguish the actual sets used. The weight of a realization is the total number of edges. On four terminals there are $6\cdot4=24$ single-path shapes and three perfect matchings. On five terminals there are
+\[
+  1+\binom52 2^3 + 5\cdot3\cdot2 =111
+\]
+shapes, counting the empty forest, one path, or two disjoint paths with an optional fifth terminal reserved internally. No three nontrivial components can have distinct ends in either bag.
+
+For a four-terminal piece $H$ with ordered terminals $B_i$ and interior $I$, write $H\models(d,A)$ if
+\begin{align*}
+ \min(3,d_H(B_i)) &\le d_i\in\{0,1,2,3\},\\
+ \ell\in A_{M,U} &\Longrightarrow
+ \text{there is a realization of $(M,U)$ of weight $\ell$ in $H$}.
+\end{align*}
+The entries $A_{M,U}$ are bit masks for $1\le\ell\le31$, while the five-terminal empty forest has weight zero. Notice that the degree and mask conditions point in opposite directions: enlarging $d$ or dropping length bits preserves the relation $H\models(d,A)$. Different bits may be witnessed by different path-forests, whereas the two paths of a single matching bit must coexist disjointly in one witness.
+
+Consider two pieces with disjoint interiors sharing only named terminals. For each proposed pair of shapes, forbid intersections of either reserved set with the other shape's endpoints or reserved set. Identify equal endpoints and form the small \emph{multigraph} with one edge for each proposed path. Test whether it consists of disjoint paths or of a single cycle. An endpoint shared by two selected paths becomes an internal terminal after concatenation and belongs to the new reservation. Keep direct uses of a forest from one side as well. If $L,R$ are the two masks, the attainable totals supplied by this product are
+\[
+ L*R=\{a+b:a\in L,\ b\in R\}.
+\]
+In the cycle case test membership in $\cL$, including 32, before truncating forest weights. Two parallel edges in the endpoint multigraph describe two paths between the same ends. A successful target test has at least four actual edges. Traversing the connected degree-two multigraph and expanding its edges now gives a simple cycle. An interior vertex occurs in just one path, reserved terminals cannot collide, and shared endpoints occur only at the prescribed joins. Edge ownership excludes using one original edge twice. In the path case the same argument produces simultaneous disjoint paths. An upper bound on each new degree is the capped sum of the two old bounds. Successive products can therefore certify a cycle using several children. Failure to supply some possible paths is harmless as long as the certified output promises only paths actually supplied.
+
+For forgetting, view the chosen star as another piece on five terminals. Enumerate its subforests, then use the same product. If the capped degree bound at $x$ is below three, the true degree is too small. Otherwise discard systems with $x$ an endpoint and remove $x$ from reservations, since it is now interior. This yields a four-terminal output. At the root check the six possible edges in the same fashion. Degree failure there refers to a vertex of the complete graph.
+
+\subsection{The finite closure}
+The induction rests on the following finite closure lemma.
+\begin{lemma}\label{lem:closure}
+There is a catalogue of $1\,672$ four-terminal profiles, modulo permutations. The isolated four-terminal piece realizes its empty profile. Given realized inputs, each parallel join or finished fork either contains a cycle in $\cL$, fails its required degree test, or realizes an oriented catalogue profile. Every minimum-degree-three root completion of a realized profile contains a cycle in $\cL$.
+\end{lemma}
+\begin{proof}[Finite verification]
+To generate candidate rows, begin with isolated terminals, do parallel and fork products with exact capped degrees and all admissible path sums, discard pieces meeting a forbidden length, and normalize terminal labels. Iterate to closure. The unweakened four-terminal list contains $2\,334$ profiles. Cover a row $s$ by $t$ when some permutation of $t$ enlarges every degree and has mask sets contained in those of $s$. Removing covered rows up to $S_4$ leaves $1\,672$ representatives, including the empty row, with $30\,638$ distinct labellings. The ensuing checks establish closure for the retained rows themselves.
+
+The following rules describe an exhaustive checker. For a parallel join first normalize the left row and range over all distinct labellings of the right row. For an attachment start with five empty slots, one per omitted label. Put an oriented four-profile in an unoccupied slot and lift its labels to the corresponding face. After each placement normalize the tuple of occupied slots under all $120$ permutations. Test every vacant face at the next step, and every vacant face as the possible outgoing face at a forget. Choosing just one vacant face without accounting for the stabilizer could lose a placement.
+\begin{enumerate}
+\item For two different child faces, project to their three common terminals. A crossing cycle between the two children has two switches. Try the two common ends and both path lengths. At most one path may reserve the third common label. A successful test already rejects the entire tuple. For parallel faces also test the three pairings on four ends.
+\item For surviving placements run the full forest product on the five labels. Reject with the two shapes and lengths of a certified cycle, or return a next tuple and a permutation. For each required output bit exhibit a direct input bit or a product contributing that weight. Check the degree inequalities as well. Thus a successful transition certifies the output even if an input realizes more than it advertises.
+\item At each possible outgoing face try all 16 spoke masks. Test the departing degree, look for a cycle in the product with the star, or supply the projected bits of a covering four-profile. At a root try all 64 masks on the four terminals. Each loop is over slots, masks or lengths of specified finite ranges.
+\end{enumerate}
+
+For nonempty parallel inputs exactly 164 cells survive the cycle tests with the left labelling fixed. All have covers. The attachment stages have $1,1671,6847,257,1$ canonical tuples, $8\,777$ in total. The recorded $35\,363$ successful placements comprise $8\,355$ first children and $27\,008$ further children. Another $33\,308$ placements produce explicit crossing cycles in the accumulator product, while all remaining incompatible nonempty placements after the first are pruned by a two-face test (empty placements act as identities, and every surviving placement is checked against the full five-terminal product). The forget checks are summarized below.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Occupied faces& Tuples& Tests&Degree failures&Cycles&Covered outputs\\
+\midrule
+0&1&80&55&0&25\\
+1&1,671&106,944&20,280&82,760&3,904\\
+2&6,847&328,656&36,489&286,398&5,769\\
+3&257&8,224&444&7,600&180\\
+4&1&16&0&15&1\\
+\midrule
+Total&8,777&443,920&57,268&376,773&9,879\\
+\bottomrule
+\end{tabular}
+\end{center}
+The number of tests on line $j$ is the number of tuples times $(5-j)16$. The last column has a checked profile for every output. Finally each four-profile can be weakened after relabelling to one of 14 root templates. Their $14\cdot64=896$ final masks give 521 degree failures, 148 squares, 175 octagons and 52 cycles of length 16. These templates are needed only at the root. A 32-cycle can already have closed inside a branch.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main} at treewidth four]
+Fix the rooted construction of $G$. Induct on its expression. At each piece either a target cycle lies in its owned edges, or it realizes the appropriate four-profile or five-terminal accumulator. An existing cycle stays a cycle on adding edges. For surviving children use the empty, parallel, attach and forget parts of Lemma~\ref{lem:closure}. The construction gives the required disjoint interiors. The degree hypothesis rules out a deficient forgotten vertex. At the root the owned edges together with the selected root edges are exactly $E(G)$, so its degree test cannot fail. The final clause of the lemma gives the cycle. This induction puts no bound on the number or depth of the forks.
+\end{proof}
+\begin{corollary}
+If $\delta(G)\ge3$ and $\tw(G-v)\le3$ for some vertex $v$, then $G$ contains $C_4,C_8,C_{16}$ or $C_{32}$, for every possible degree of $v$.
+\end{corollary}
+\begin{proof}
+Apply \eqref{eq:apex} and Theorem~\ref{th:main}.
+\end{proof}
+
+\subsection{Attaining the bound}
+In the 105-vertex graph, vertex 27 has degree four and all others degree three. The 106-vertex graph is cubic. Both graphs exclude $C_4,C_8,C_{16}$. Elimination certificates give width at most four and deleting vertex 0 gives width at most three. Theorem~\ref{th:three} gives equality for the graphs, and \eqref{eq:apex} gives equality for the deletions. Here are cycles in their respective labellings, with the second line continuing the first in each pair.
+\[
+\begin{array}{r@{\quad}l}
+105&0,20,23,18,4,14,11,1,8,6,3,17,32,36,34,33,\\
+&35,2,45,52,50,47,61,64,69,67,68,63,78,83,80,44;\\[2pt]
+106&89,73,70,67,74,30,23,26,29,14,13,15,11,9,10,44,\\
+&40,37,45,105,101,103,102,98,100,81,79,76,80,77,78,75 .
+\end{array}
+\]
+For an independent order bound one can weight each nonroot five-bag by its introduced vertex. At a centroid of the incidence tree of four- and five-cliques the graph splits across a four-face into two moderately sized pieces, or at a five-bag into branches each of weight less than a third of the total. Indeed a branch between a third and a half supplies a balanced cut. At a four-face smaller branches can be grouped until reaching a third. Exhausting these smaller pieces and all central edge masks excludes order at most 104. A cubic graph has even order. This computation supplies the two minimality entries in Table~\ref{tab:main}.
+
+In the cubic example remove the edge $0\,7$. The resulting width-three graph has its two ports at distance 16. Join $t\ge2$ copies in a ring as before. A crossing cycle uses at least $17t>32$ edges. Deleting a port opens the ring into width-three pieces joined by bridges, so \eqref{eq:apex} gives width at most four. The absence of the three smaller dyadic lengths gives the reverse bound. Each block contains a 32-cycle (the one displayed avoids $0\,7$), yielding infinitely many cubic examples of orders $106t$.
+
+\section{Girth and triangle-free graphs}\label{sec:girth}
+Here the early part of an elimination order reveals more than its first vertex. A small tree appears in some prefix for the first time. Several of its outgoing edges must then end in a single later bag, and a girth assumption limits the coincidences among their endpoints.
+
+\begin{theorem}\label{th:girth}
+If $\delta(G)\ge3$ and $\tw(G)\le w$ for $w=3,4,5$, the girth of $G$ is at most $w+1$.
+\end{theorem}
+\begin{proof}
+Set $r=w-1$. Every component of $G$ has at least four vertices. Choose the first vertex $p$ whose inclusive prefix contains a component of size at least $r$. Thus for $w=3$ this is the first vertex with an earlier neighbor, for $w=4$ the first prefix with a two-edge path, and for $w=5$ the first with a tree on four vertices. All components strictly before $p$ have size at most $r-1$. Suppose the girth is greater than $w+1$. These components are trees, and $p$ has at most one neighbor in each, since two would give a cycle of length at most four.
+
+Call the earlier component reached along a chosen neighbor an \emph{arm}, of size $s$. A direct edge to a later neighbor is an arm of size zero. Choose three neighbors of $p$ whose arms have total size at least $r-1$. Indeed, $p$ joins earlier components of at least that total size and at most $r-1\le3$ are needed to reach it. Fill the choice to three using $\delta(G)\ge3$.
+
+In an earlier arm count its tree edges and its one edge to $p$. At each of its $s$ vertices choose enough further incident edges to give degree three there. These edges go to later vertices because all earlier edges already belong to the component, and only the root can touch $p$. This gives $3s-2(s-1)-1=s+1$ slots for later endpoints. The size-zero arm gives one slot. All slots belong to $N_K^+(p)$ in the completion by the shortcut observation of Section~\ref{sec:orders}. The lengths of the chosen routes from $p$ to the slots are
+\[
+\begin{array}{c|ccccc}
+\text{arm} &s=0&s=1&s=2&s=3,\ \text{root central}&s=3,\ \text{root an end}\\
+\hline
+\text{lengths}&1&2,2&2,3,3&3,3,3,3&2,3,4,4 .
+\end{array}
+\]
+Two slots on one arm cannot coincide. Two outgoing edges with the same starting vertex have different ends, and distinct starting vertices in the same arm are at distance at most two inside it, so a coincidence would give a cycle of length at most four. On different arms, a coincidence gives a simple cycle of length the sum of the two route lengths. The degree of $p$ in the later bag is at most $w$.
+
+For $w=3$, all routes have length at most two, so all slots are distinct, and there are at least $3+1=4$. For $w=4$, if there is a size-two arm, keep its three slots and a shortest slot of each of the other two arms. The latter routes have length at most two. Coincidences between arms would yield cycles of length at most five. Without a size-two arm all routes have length at most two and we have at least $3+2=5$ distinct slots. For $w=5$, a size-three arm rooted centrally supplies four routes of length three. Add a shortest route of length at most three from each of the other arms. If there is instead an end-rooted size-three arm and no centrally rooted one, take its four routes and a shortest route of length at most two from each other arm. Again all cross-arm sums are at most six. In the remaining case every route has length at most three and there are at least $3+3=6$ slots. Each case contradicts $|N_K^+(p)|\le w$.
+\end{proof}
+
+\begin{theorem}\label{th:triangle}
+Under the same degree hypothesis, a triangle-free graph of treewidth at most three contains $C_4$. At treewidth at most four it contains $C_4$ or $C_8$. At treewidth at most five it contains $C_4,C_8$ or $C_{16}$.
+\end{theorem}
+\begin{proof}[Proof through width four]
+At width three apply Theorem~\ref{th:girth}. At width four suppose there is neither a triangle nor a square. Choose $p$ and its three arms as in the preceding proof for $r=3$. Strictly earlier components are isolated vertices or single edges. Each chosen arm has one of the following descriptions. Type $D$ is a direct edge from $p$ to a later slot. Type $S$ goes to a singleton $w$, which has two later slots. Type $M_i$ enters an edge $w_i m_i$ at $w_i$. Choose one later slot $t_i$ at $w_i$ and two further slots $F_i$ at $m_i$. Call the $D$ and $S$ slots and the $t_i$ the near slots. All of them are distinct by the triangle and square exclusions. Thus $3+\#S\le4$. There is an $M$ arm since the total earlier size is at least two. Each $F_i$ consists of two distinct slots, neither its own $t_i$ (triangle) nor any $D$ slot (square). All slots lie in a set of size four. This leaves five unordered possibilities.
+\begin{description}
+\item[$MDD$.] Only one slot remains for the two members of $F_i$.
+\item[$MSD$.] The two $S$ slots constitute $F_i$. Their common neighbors $m_i$ and $w_S$ give a square.
+\item[$M_1M_2D$.] The far pairs must be $\{t_2,d\}$ and $\{t_1,d\}$, with $d$ the fourth slot. There is an octagon
+$p,w_1,t_1,m_2,d,m_1,t_2,w_2,p$.
+\item[$M_1M_2S$.] Write $s,s'$ for the $S$ slots. A far pair cannot contain both, since they have common neighbor $w_S$. Thus $F_1=\{t_2,a\}$ and $F_2=\{t_1,b\}$ with $a,b\in\{s,s'\}$. If $a=b$ use the preceding octagon with $d=a$. Otherwise the octagon is $p,w_1,m_1,a,w_S,b,m_2,w_2,p$.
+\item[$M_1M_2M_3$.] There are three near slots and at most one extra, $d$. If two far pairs $F_i,F_j$ contain $d$, write their other slots as $t_a,t_b$. If these agree there is a square. Otherwise use
+$p,w_a,t_a,m_i,d,m_j,t_b,w_b,p$.
+If at most one far pair uses an extra slot, two omit it, say $F_i=\{t_j,t_k\}$ and $F_j=\{t_i,t_k\}$. Use the same octagon with the common slot $t_k$ in place of $d$ and with $a=j,b=i$.
+\end{description}
+Every displayed octagon has eight distinct vertices. The later slots appearing in it are distinct, and the $w$'s and $m$'s lie in disjoint earlier edges or at distinct positions of one such edge.
+\end{proof}
+
+\begin{proof}[The width-five transfer]
+Forbid the lengths $3,4,8,16$ together. At order four the only possible graph is $K_4$. From order five on, repeat the rooted construction with five boundary vertices and a transient six-vertex bag. In this case forbidding triangles leaves a small collection of literal graphs. Start with edgeless terminals. Attach a five-terminal piece along any injection of its labels into the six labels of an accumulator, with fresh interior vertices. At a fork on a face $B$, take one vertex $x$ on $B$. All remaining branches on $B$ form a smaller piece on that same face, and branches using $x$ lie on the other five faces of $B\cup\{x\}$. Attach these six pieces and add the actual subset of $x$'s five spokes. Forget $x$ after checking its degree. This also accounts recursively for arbitrarily many branches on $B$. Complete the final five terminals with an arbitrary subset of ten edges.
+
+The catalogue has 33 five-terminal and 98 six-terminal graphs. To verify a join, enumerate the $6!=720$ placements, glue the actual adjacency matrices, and exhibit a cycle or an isomorphism onto an entire surviving accumulator. Two paths with the same ends, in opposite pieces and with disjoint remaining boundary use, often witness the cycle immediately. Other cycles can be read directly from the union. The partition of the $33\cdot98\cdot720$ cases is $2\,221\,368$ two-path cycles, $1\,720$ other cycle certificates, and $105\,392$ isomorphisms. The $98\cdot6\cdot32=18\,816$ forget cases give $2\,696$ deficient vertices, $15\,849$ cycles, and 271 isomorphisms. At the root it suffices to try inclusion-minimal degree-feasible edge masks, since deleting a redundant root edge preserves the degrees and cannot create a forbidden cycle. There are $1\,178$ such masks over the catalogue. The full certificate tests all $33\cdot 2^{10}=33\,792$ masks, yielding $23\,012$ degree failures and $10\,780$ cycles. Edge ownership and injective charts give the same induction as at width three. Since $G$ is triangle-free, the resulting cycle has length $4,8$ or $16$.
+\end{proof}
+
+\paragraph{Sharpness.}
+For $K_{3,3}$ put one color class and one vertex of the other class in each of three bags. Its width is three and its girth four. In Petersen's usual outer pentagon and inner pentagram labelling, with spokes $i(i+5)$, an elimination order is $0,1,3,7,8,2,4,5,6,9$. The graph has girth five. It therefore has width exactly four and its first dyadic length is eight. The Heawood graph has seven points $i$ and seven lines $7+j$, with incidence for $j-i\equiv0,1,3\pmod7$. The six nonzero differences from $\{0,1,3\}$ are distinct, so two points cannot share two lines. The graph is bipartite and $(0,7,4,11,1,8)$ is a hexagon. The order $0,1,2,3,4,5,7,9,6,8,10,11,12,13$ has width five, which is exact by Theorem~\ref{th:girth}. Finally a triangle-free cubic graph on 30 vertices admits the descending width-five order and has neither $C_4$ nor $C_8$. It has girth five, witnessed by $(0,7,6,5,8)$, and a 16-cycle
+\[
+(0,7,1,9,3,25,24,10,18,15,20,14,17,16,4,8).
+\]
+The width-four assertion proves its width is exactly five.
+
+\paragraph{Computations at width five.}
+Alongside the proved width-five theorems above, exhaustive C++ computations map the next boundary. At pathwidth five, $4,8,16$ still suffices (70\,798 $S_5$-orbits, independently checked on literal graphs), with minimum order $24$ for avoiding $C_4$ and $C_8$. At treewidth five, an $80$-vertex graph with four quartic and $76$ cubic vertices has first dyadic cycle length $32$, and any graph of treewidth at most five avoiding $C_4,C_8,C_{16}$ must contain at least three triangles: rooting a decomposition at a bag containing one triangle and deleting central edges reduces a graph with at most two triangles to the one-triangle catalogue, which bounds its order by $21$ (an independently excluded range), while the triangle-free case is ruled out by Theorem~\ref{th:triangle}. Exact treewidth searches also certify width $7$ for the McGee and Coxeter graphs and width $8$ for the Tutte--Coxeter graph.
+
+\section{Beyond bounded width}\label{sec:global}
+\subsection{Minimum counterexamples and ports}
+Here a minimum counterexample $G$ minimizes $(n,m)=(|V|,|E|)$ lexicographically. Every proper induced subgraph is 2-degenerate because any nonempty subgraph of minimum degree three on fewer vertices would contain a dyadic cycle by minimality. Vertices of degree at least four, called high vertices, are independent, since an edge between two of them could be deleted. There is a cubic vertex, and every cubic vertex has a cubic neighbor, since deleting one whose neighbors were all high would preserve the minimum degree.
+
+Ducoffe and Dumitru showed that every edge of $G$ lies on a cycle of length $2^k+1$, $k\ge1$ \cite[Lemma~2.1]{dd}. Indeed a triangle already qualifies. Contract an edge on no triangle. No parallel edges are formed and the resulting smaller graph has minimum degree at least three. A dyadic cycle in it must use the contracted vertex and must enter and leave on opposite sides of the contraction, since otherwise it lifts unchanged. Splitting that vertex gives the asserted odd cycle. In particular the full conjecture is equivalent to its restriction to nonbipartite graphs, since a minimum counterexample must itself be nonbipartite. Ducoffe and Dumitru also give the equivalent formulation in which some vertex has degree at least three and at most one has degree at most two \cite[Theorem~4.2]{dd}. An isolated exception can be discarded. For an exception of positive degree identify its copies in three otherwise disjoint copies of the graph. The resulting graph has minimum degree at least three and each simple cycle stays in one copy. In the formalization we prove the cleaner variant with a single vertex of degree at least two, where joining two copies by a bridge already suffices.
+
+\begin{proposition}
+Let $c$ count the cubic vertices of a minimum counterexample. Then
+\[
+ m\le 2n-6\quad(n\ge12),\qquad 3c\ge2n+7\quad(n\ge37).
+\]
+\end{proposition}
+\begin{proof}
+The maximum edge counts for a 2-degenerate $(C_4,C_8)$-free graph of order nine and eleven are 12 and 15. The small certificates can be reconstructed by adding vertices with zero, one or two earlier neighbors, the reverse of a degeneracy ordering. When two neighbors are chosen, reject if they already have a simple path of length two or six. For a target order $N$ and a proposed edge count $M$, prune a $j$-vertex graph with $e+2(N-j)<M$. Relabel surviving graphs up to isomorphism. For $(N,M)=(11,16)$ the surviving counts at orders $0$ through $11$ are $1,1,2,4,6,10,15,22,28,33,14,0$. At $(9,13)$ there is likewise no survivor. Four or five triangles meeting at a common vertex give equality. Consequently every such graph on $s\ge11$ vertices has at most $2s-7$ edges, by peeling down to eleven. Apply this to $G-v$ at a cubic vertex and restore its three edges.
+
+Write $h=n-c$ and $C_i$ for the cubic vertices with $i$ high neighbors. Here $i=0,1,2$. Form an auxiliary graph on the high vertices with an edge for the high-neighbor pair of each vertex of $C_2$. A repeated pair would give a square. Every cycle in this auxiliary graph lifts to a cycle of twice its length, so it avoids all dyadic cycles. It has fewer vertices than $G$ and is 2-degenerate by minimality. If $h\ge11$, then $|C_2|\le2h-7$. Counting high--cubic incidences gives
+\[
+ 4h\le\sum_{x\ {\rm high}} d_G(x)+|C_0|=c+|C_2|\le c+2h-7 .
+\]
+Thus $c\ge2h+7$. For $h\le10$ this follows from $n\ge37$ directly. Substituting $h=n-c$ proves the assertion.
+\end{proof}
+The constants improve $m\le2n-2$ and $3c\ge2n+3$ of \cite[Theorems~3.3 and 3.7]{dd} by four in the indicated ranges.
+
+There is an exact three-port reformulation. In every 2-degenerate graph $H$ with no dyadic cycle mark three distinct vertices $S$ satisfying $d_H(x)+\mathbf1_S(x)\ge3$ at every vertex. Ask for a simple path between two distinct ports of length $2^k-2$, $k\ge2$. The conjecture implies this assertion by adjoining a vertex adjacent to the three marks. Conversely, delete a cubic vertex from a minimum counterexample. The remainder satisfies precisely the hypotheses and a promised port path closes a dyadic cycle. Density alone is insufficient in this reduction. On vertices $0,\dots,7$ take the block with edges $01,02,05,07,13,15,24,27,34,46,56$. Its simple cycle lengths are $3,5,6,7$. The order $7,2,6,4,3,1,5,0$ witnesses 2-degeneracy and leaves 0 until the end. Identifying vertex 0 in $t$ copies yields $7t+1$ vertices and $11t$ edges. Every cycle remains in one copy. Peeling each block in the indicated order and reserving vertex 0 to the end shows that the bouquet is 2-degenerate, while its edge-to-vertex ratio tends to $11/7$.
+
+\subsection{Dyadic supports in the binary cycle space}
+An even subgraph is a set of edges having even degree at every vertex. Its size is its number of edges. The binary cycle space consists of these supports with symmetric difference as addition.
+\begin{theorem}\label{th:even}
+Every nonempty finite simple graph with $\delta(G)\ge3$ has an even subgraph of size $2^k$ for some $k\ge2$.
+\end{theorem}
+\begin{proof}
+Put $b=m-n+1$ (the cycle rank for a connected graph, a lower bound in general) and let $q$ be the largest power of two at most $b$. On $N$ available edge variables over $\F_2$, impose the $n-1$ linear parity equations at all but one vertex. Handshaking gives the remaining equation. To force weight divisible by $q=2^a$, impose $e_{2^j}(x)=0$ for $0\le j<a$, where $e_i$ is the elementary symmetric polynomial. At weight $w$ its value is $\binom{w}{2^j}\bmod2$, the $j$th bit of $w$ by Lucas's theorem (compare coefficients in $(1+X)^w=\prod_{j:\,w_j=1}(1+X^{2^j})$ in characteristic two). The product of $1+f$ over these equations is the indicator of their common zeros. Its degree is at most $(n-1)+(q-1)$. If $N\ge n-1+q$, every monomial misses a variable so the sum of the indicator over the Boolean cube is zero modulo two. The zero support is a solution, hence so is a nonzero support.
+
+To control the multiple of $q$, put $U(F)=\sum_x\lfloor d_F(x)/2\rfloor$ for an edge set $F$. This bounds the size of any even subset of $F$. Successively remove edge-disjoint cycles from $G$ until a forest remains. Their union $Y$ is even and has at least $b$ edges. Trim $Y$ down to $b-q$ edges, removing an edge at an odd vertex whenever one exists. Each intermediate set has at most two odd vertices, so the retained set $D$ has $U(D)\ge |D|-1$. Its complement $R$ has $n-1+q$ edges. The preceding parity argument gives a positive multiple $w$ of $q$ in $R$. Since floors are superadditive and $\lfloor d/2\rfloor\le d-2$ for $d\ge3$,
+\[
+ w\le U(R)\le U(E(G))-U(D)
+   \le (2m-2n)-(b-q-1)= b+q-1<3q .
+\]
+Thus $w=q$ or $2q$. A nonempty even support in a simple graph contains a cycle and has at least three edges, so its dyadic size is at least four.
+\end{proof}
+
+The same Boolean count gives a local Chevalley--Warning criterion. In a nonempty embedded graph $R$ put $b_R=m_R-n_R+1$ and $U_R=U(E(R))$. For $q=2^a\le b_R$ the trimming proof supplies a positive multiple $w$ with $w\le U_R$ and $w+b_R-q\le U_R+1$. Thus $U_R<2q$ or $U_R+1<b_R+q$ forces $w=q$. If $q<2g(R)$, an even support of that size consists of one simple cycle because stripping one cycle leaves an even remainder, and two cycles would already need at least $2g(R)$ edges. This last condition is what converts a weight statement into a circuit statement.
+
+Let $Z_G(z)=\sum_{Y\ {\rm even}}z^{|Y|}$ over the integers. For an edge $e=uv$ with no common neighbor of its ends put $D=G-e$, and write $P$ for the enumerator of supports of $D$ with odd boundary precisely $\{u,v\}$. Splitting on $e$ gives $Z_G=Z_D+zP$. Contraction leaves every other edge coordinate distinct. An even support downstairs lifts to one with boundary empty or $\{u,v\}$ in $D$. Hence $Z_{G/e}=Z_D+P$, or
+\[
+                        Z_G+zZ_D=Z_D+zZ_{G/e}.
+\]
+The marked-circuit test retains more information. Work in the square-zero algebra $\F_2[X_e:e\in E]/(X_e^2:e\in E)$ and write $Z=\sum_{Y\ {\rm even}}X^Y$, with $M_e$ its sum restricted to $Y\ni e$. For an even $S\ni e$, the coefficient of $X^S$ in $M_e Z$ counts the even subsets of $S$ containing $e$, since their complements are even. Exactly half the elements of its cycle space qualify, since adding $S$ toggles $e$. This coefficient is odd precisely when that space has dimension one, equivalently when $S$ itself is a simple cycle. Retaining individual edge variables therefore distinguishes a circuit from a union of circuits of the same total size.
+
+\paragraph{A cubic graph with first dyadic length 128.}
+Take a 71-sheet cyclic cover of Petersen and replace each of its 710 vertices with a 15-vertex, three-port piece, joining the ports along the 1,065 cover edges. The resulting graph has order $10\,650$. Its cubic degrees and an explicit simple $128$-cycle are kernel-verified. Connectivity and the absence of cycles of lengths $4,8,16,32,64$ were independently checked on the construction. Internal cycle lengths are $3,5,6,7$ or between 9 and 15, and after removing any joining edge a shortest return between its ends has length at least 65. Every cycle using that edge therefore has length at least 66.
+
+\section{Formal verification and open questions}\label{sec:formal}
+All universal theorems and finite sharpness witnesses in Sections~\ref{sec:orders}--\ref{sec:global} are formally verified in pure Lean 4.36.0 core, with no Mathlib or external library dependencies. Graphs are represented as symmetric, irreflexive Boolean adjacency relations on $\mathrm{Fin}\,n$, simple cycles as injective cyclic maps $\mathrm{Fin}\,L\to\mathrm{Fin}\,n$ preserving adjacency around the cycle, and treewidth and pathwidth directly via chordal elimination orders (\texttt{EliminationOrder} / \texttt{EliminationCertificate}, proved equivalent in Lean) and interval bag sequences (\texttt{PathDecomposition}). In every finite-state proof, external programs only nominate candidate witnesses---matrix isomorphisms, path disjointness, relabellings, and bit inclusions---while the Lean kernel independently verifies every numerical obligation by pure reduction, with no \texttt{sorry}, no custom axioms, and no \texttt{native\_decide}.
+
+A full-repository axiom check using Lean's \texttt{Lean.collectAxioms} confirms that all 381 modules (673\,518 declarations, including 75 audited headline theorems) depend exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. To keep verification memory-friendly on standard laptops, the treewidth-four proof is sharded into 270 serially compiled modules (peak RSS $1.22$~GiB, slowest shard $115$~s), and the entire repository builds serially within $2.62$~GiB via the companion script \texttt{verify.sh}. Reproducible C++20 sources for the separate minimum-order exclusions and width-five computations are included in the repository's \texttt{computational/} directory. The compact edge lists in the appendix allow direct, independent verification of all five sharpness graphs.
+
+For $w\ge3$ let $f(w)$ denote the least universal upper bound on the first dyadic length at treewidth at most $w$, allowing infinity. Define $p(w)$ for pathwidth and $t(w)$ for triangle-free graphs analogously. All three definitions impose $\delta\ge3$.
+\begin{enumerate}
+\item Is $f(w)\le2^{w+1}$? We have $f(3)=16$ and $f(4)=32$. The 80-vertex graph shows $f(5)\ge32$. Does some graph of width five avoid all four lengths through 32, making 64 necessary, or does 32 suffice? More generally could $f$ grow subexponentially?
+\item For which widths is $p(w)<f(w)$? At three and four the path bounds are 8 and 16. The pathwidth-five computation again gives 16.
+\item Is $t(w)\le2^{w-1}$? Equality holds for $w=3,4,5$. The first three values are already witnessed by cubic graphs.
+\item Can the port degree condition force a path of length $2^k-2$ in an arbitrary 2-degenerate remainder? In the square-zero algebra this asks for a surviving dyadic monomial on a single circuit through a restored port edge. The parity argument supplies a dyadic even support. Controlling its circuit structure would go beyond bounded width.
+\end{enumerate}
+
+\section*{Graph data for the sharp bounds}
+The following lists specify the labelled graphs used above. Process the vertices $i=0,\dots,n-1$ in order. If $a_i$ already listed edges meet $i$, read the next $d_i-a_i$ integers as its higher neighbors. Line breaks have no significance. All degrees are three except $d_2=4$ at order 33 and $d_{27}=4$ at order 105. To check girth or a claimed exclusion, start each path at its least vertex, extend to distinct unused vertices greater than the start, and test the closing edge at the prescribed length. For multiplicities keep only the orientation whose second vertex precedes its last.
+\begingroup\small
+\noindent\emph{Order 30.}
+\begin{verbatim}
+7 8 11 7 9 29 6 20 28 9 25 28 8 16 29 6 8 9 7 18
+24 29 13 23 21 22 26 19 21 17 20 21 18 19 20 17 19 18 27 28
+26 27 25 27 26
+\end{verbatim}
+\noindent\emph{Order 33.}
+\begin{verbatim}
+1 2 3 2 4 6 7 5 10 5 9 6 7 8 15 17 11 12 23 24
+12 13 14 15 16 15 18 18 19 19 21 22 20 23 25 23 26 29 32 31
+32 26 27 27 28 29 30 30 31 32
+\end{verbatim}
+\noindent\emph{Order 34.}
+\begin{verbatim}
+2 3 12 4 5 16 3 5 6 5 6 24 10 11 16 9 11 12 12 13
+11 13 15 15 24 33 33 32 19 20 31 21 22 32 20 22 23 22 23 24
+28 29 32 27 29 31 30 31 29 30 33
+\end{verbatim}
+\noindent\emph{Order 105.}
+\begin{verbatim}
+20 25 44 8 11 46 35 38 45 5 6 17 14 15 18 9 10 7 8 8
+9 10 12 13 14 15 16 14 16 16 32 33 22 23 21 22 26 23 24 22
+24 24 28 29 30 31 29 30 41 42 29 31 31 36 37 34 35 35 36 37
+39 40 41 42 43 41 43 43 80 85 52 55 66 77 49 50 61 58 59 62
+53 54 51 52 52 53 54 56 57 58 59 60 58 60 60 64 65 96 99 68
+71 78 69 70 67 68 74 75 68 69 70 72 73 74 75 76 74 76 76 92
+93 82 83 81 82 86 83 84 82 84 84 88 89 90 91 89 90 94 89 91
+91 97 98 95 96 102 103 96 97 98 100 101 102 103 104 102 104 104
+\end{verbatim}
+\noindent\emph{Order 106.}
+\begin{verbatim}
+1 2 7 3 4 5 6 4 8 10 6 12 14 47 58 9 11 10 11 44
+15 13 15 14 15 29 18 19 28 20 21 30 19 21 22 21 22 43 26 27
+30 25 27 28 28 29 27 29 74 33 34 42 35 36 45 34 36 43 36 43
+40 41 45 39 41 42 42 44 41 44 105 48 49 57 50 51 49 51 52 51
+52 97 54 56 57 57 59 56 58 59 58 87 62 63 72 64 65 74 63 65
+66 65 66 97 70 71 74 69 71 72 72 73 71 73 89 77 78 89 79 80
+88 78 80 81 80 81 100 83 84 89 84 86 87 86 87 88 88 92 93 99
+94 95 105 93 95 96 95 96 97 99 100 102 102 104 103 104 105 103 104
+\end{verbatim}
+\endgroup
+
+The increasing order certifies width three at order 34 and the decreasing order certifies width five at order 30. For the order-33 path certificate, put vertex $i$ in the bags with indices from $\max(0,i-4)$ through $r_i$, inclusive, where
+\[
+\begin{split}
+(r_0,\ldots,r_{32})={}&(0,1,7,6,5,2,3,4,13,8,20,9,10,12,14,11,15,\\
+ &17,18,16,21,22,29,19,29,23,25,24,29,26,27,28,29).
+\end{split}
+\]
+There are 29 bags of size five and a final bag of size four. Checking that adjacent intervals meet is a direct certificate on the supplied edge list. The two large deletion orders can also be recovered without a table. Delete vertex 0. At each subsequent step choose a vertex of minimum current degree, breaking ties first by the fewest missing pairs in its neighborhood and then by the smallest label. Fill those missing pairs and remove the vertex. On both the 105- and the 106-vertex lists the maximum departing degree is three.
+
+\paragraph{Companion repository.}
+All Lean 4 proofs, finite certificates, axiom-checking gates (\texttt{verify.sh}, \texttt{VerifyAllAxioms.lean}, \texttt{Audit.lean}), and reproducible C++20 verifiers (\texttt{computational/}) are publicly archived at \url{https://github.com/feixing-Aemeath/erdos-gyarfas-lean4}. Specifically, treewidth~$\le3$ and width-$2$ cubic deletions reside in \texttt{ErdosGyarfas/Round5Proof.lean}; pathwidth~$\le3,4$ and the 106-vertex witness in \texttt{Round6Proof.lean}; peeling width~$\le4$ and width-$4$ girth/triangle-free results in \texttt{Round6Search.lean}; full treewidth~$\le4$ in \texttt{Round7Proof.lean} (with shards \texttt{Round7TW4*.lean}); width-$5$ girth/triangle-free results and the 105-vertex witness in \texttt{Round7Search.lean}; and the global structural, algebraic, and extremal results in \texttt{Structural.lean}, \texttt{Algebraic.lean}, and \texttt{Counterexample.lean}.
+
+\begin{thebibliography}{9}
+\bibitem{erdos} P. Erd\H{o}s, Some old and new problems in various branches of combinatorics, \emph{Discrete Math.} \textbf{165--166} (1997), 227--231. \href{https://doi.org/10.1016/S0012-365X(96)00173-2}{doi:10.1016/S0012-365X(96)00173-2}.
+\bibitem{mark} K. Markstr\"om, Extremal graphs for some problems on cycles in graphs, \emph{Congr. Numer.} \textbf{171} (2004), 179--192.
+\bibitem{ver} J. Verstra\"ete, Unavoidable cycle lengths in graphs, \emph{J. Graph Theory} \textbf{49} (2005), 151--167. \href{https://doi.org/10.1002/jgt.20072}{doi:10.1002/jgt.20072}.
+\bibitem{salehi} P. Salehi Nowbandegani and H. Esfandiari, An experimental result on the Erd\H{o}s--Gy\'arf\'as conjecture in bipartite graphs, \emph{14th Workshop on Graph Theory: Colourings, Independence and Domination}, Szklarska Por\k{e}ba, 2011.
+\bibitem{hk} C. C. Heckman and R. Krakovski, Erd\H{o}s--Gy\'arf\'as conjecture for cubic planar graphs, \emph{Electron. J. Combin.} \textbf{20}(2) (2013), P7. \href{https://doi.org/10.37236/3252}{doi:10.37236/3252}.
+\bibitem{gs} Y. Gao and S. Shan, Erd\H{o}s--Gy\'arf\'as conjecture for $P_8$-free graphs, \emph{Graphs Combin.} \textbf{38} (2022), article 168. \href{https://doi.org/10.1007/s00373-022-02578-9}{doi:10.1007/s00373-022-02578-9}.
+\bibitem{dd} G. Ducoffe and B. Dumitru, Towards a more structured search for Erd\H{o}s--Gy\'arf\'as counter-examples, 2026. \href{https://arxiv.org/abs/2609.28594}{arXiv:2609.28594}.
+\bibitem{liu} H. Liu and R. Montgomery, A solution to Erd\H{o}s and Hajnal's odd cycle problem, \emph{J. Amer. Math. Soc.} \textbf{36} (2023), 1191--1234. \href{https://doi.org/10.1090/jams/1018}{doi:10.1090/jams/1018}.
+\end{thebibliography}
+\end{document}

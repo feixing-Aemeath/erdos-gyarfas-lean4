@@ -8,9 +8,11 @@ import ErdosGyarfas.Round5Proof
 import ErdosGyarfas.Round5Search
 import ErdosGyarfas.Round6Proof
 import ErdosGyarfas.Round6Search
+import ErdosGyarfas.Round7Proof
+import ErdosGyarfas.Round7Search
 
 -- ============================================================================
--- 1. Main Theorems: Treewidth ≤ 3, Pathwidth ≤ 3 & ≤ 4, Triangle-Free TW ≤ 4, Peeling ≤ 4
+-- 1. Main Theorems: Treewidth ≤ 3 & ≤ 4, Pathwidth ≤ 3 & ≤ 4, TW ≤ 5 Girth & Triangle-Free
 -- ============================================================================
 #print axioms ErdosGyarfas.Round5Proof.WidthThree.four_eight_or_sixteen
 #print axioms ErdosGyarfas.Round5Proof.erdos_gyarfas_of_treewidth_le_three
@@ -38,6 +40,22 @@ import ErdosGyarfas.Round6Search
 #print axioms ErdosGyarfas.Round6Search.PetersenSharp.petersen_width_four_girth_five
 #print axioms ErdosGyarfas.Round6Search.WidthFourGirth.triangle_square_or_octagon_of_width_four
 #print axioms ErdosGyarfas.Round6Search.WidthFourGirth.four_or_eight_of_triangle_free_width_four
+
+#print axioms ErdosGyarfas.Round7Proof.WidthFour.four_eight_sixteen_or_thirtytwo
+#print axioms ErdosGyarfas.Round7Proof.erdos_gyarfas_of_treewidth_le_four
+#print axioms ErdosGyarfas.Round7Proof.four_eight_sixteen_or_thirtytwo_of_apex_treewidth_three
+#print axioms ErdosGyarfas.Round7Proof.four_eight_sixteen_or_thirtytwo_of_width_three_cubic_deletion
+#print axioms ErdosGyarfas.Round7Proof.WidthFour.treewidth_four_sharp
+
+#print axioms ErdosGyarfas.Round7Search.eliminationOrder_of_certificate
+#print axioms ErdosGyarfas.Round7Search.certificate_iff_eliminationOrder
+#print axioms ErdosGyarfas.Round7Search.Minimum105.width_four_sharpness_witness
+#print axioms ErdosGyarfas.Round7Search.HeawoodSharp.heawood_width_five_girth_six
+#print axioms ErdosGyarfas.Round7Search.TriangleFreeThirty.triangle_free_width_five_sharpness
+#print axioms ErdosGyarfas.Round7Search.WidthFiveGirth.girth_le_six_of_width_five
+#print axioms ErdosGyarfas.Round7Search.WidthFiveGirth.triangle_square_pentagon_or_hexagon_of_width_five
+#print axioms ErdosGyarfas.Round7Search.triangle_four_eight_or_sixteen_of_width_five
+#print axioms ErdosGyarfas.Round7Search.four_eight_or_sixteen_of_triangle_free_width_five
 
 -- ============================================================================
 -- 2. Global Minimal Counterexample Bounds & Exact Structural Reductions

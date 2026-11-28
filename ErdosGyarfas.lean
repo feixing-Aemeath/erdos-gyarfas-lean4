@@ -8,3 +8,5 @@ import ErdosGyarfas.Round5Proof
 import ErdosGyarfas.Round5Search
 import ErdosGyarfas.Round6Proof
 import ErdosGyarfas.Round6Search
+import ErdosGyarfas.Round7Proof
+import ErdosGyarfas.Round7Search

@@ -1,7 +1,7 @@
 name = "erdos-gyarfas"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["ErdosGyarfas"]
-moreLeanArgs = ["-M4096", "-j2"]
+moreLeanArgs = ["-M3072", "-j2"]
 
 [[lean_lib]]
 name = "ErdosGyarfas"
