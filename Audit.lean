@@ -6,9 +6,11 @@ import ErdosGyarfas.Round4Proof
 import ErdosGyarfas.Round4Search
 import ErdosGyarfas.Round5Proof
 import ErdosGyarfas.Round5Search
+import ErdosGyarfas.Round6Proof
+import ErdosGyarfas.Round6Search
 
 -- ============================================================================
--- 1. Main Theorem: Erdős–Gyárfás Conjecture for All Graphs of Treewidth ≤ 3
+-- 1. Main Theorems: Treewidth ≤ 3, Pathwidth ≤ 3 & ≤ 4, Triangle-Free TW ≤ 4, Peeling ≤ 4
 -- ============================================================================
 #print axioms ErdosGyarfas.Round5Proof.WidthThree.four_eight_or_sixteen
 #print axioms ErdosGyarfas.Round5Proof.erdos_gyarfas_of_treewidth_le_three
@@ -16,6 +18,26 @@ import ErdosGyarfas.Round5Search
 #print axioms ErdosGyarfas.Round5Proof.Obstruction.deletion_not_width_two
 #print axioms ErdosGyarfas.Round5Proof.four_or_eight_of_width_two_cubic_deletion
 #print axioms ErdosGyarfas.Round5Proof.Elimination.no_width_two_of_min_degree_three
+
+#print axioms ErdosGyarfas.Round6Proof.pathwidth_le_three_four_or_eight
+#print axioms ErdosGyarfas.Round6Proof.pathwidth_three_square_free_witness
+#print axioms ErdosGyarfas.Round6Proof.pathwidth_three_square_free_minimum_order
+#print axioms ErdosGyarfas.Round6Proof.pathwidth_le_four_four_eight_or_sixteen
+#print axioms ErdosGyarfas.Round6Proof.erdos_gyarfas_of_pathwidth_le_four
+#print axioms ErdosGyarfas.Round6Proof.pathwidth_four_sharp
+#print axioms ErdosGyarfas.Round6Proof.SharpFour.no_treewidth_three
+#print axioms ErdosGyarfas.Round6Proof.MinorBound.width_of_minor
+#print axioms ErdosGyarfas.Round6Proof.ApexBarrier.cubic_deletion_obstruction
+#print axioms ErdosGyarfas.Round6Proof.ApexBarrier.no_pathwidth_four
+#print axioms ErdosGyarfas.Round6Proof.PathDecomposition.eliminationOrder
+#print axioms ErdosGyarfas.Round6Proof.ApexWidth.of_deletion
+
+#print axioms ErdosGyarfas.Round6Search.four_or_eight_of_peeling_width_le_four
+#print axioms ErdosGyarfas.Round6Search.three_port_obstruction_of_peeling_width_le_four
+#print axioms ErdosGyarfas.Round6Search.WidthFourGirth.triangle_square_or_pentagon_of_width_four
+#print axioms ErdosGyarfas.Round6Search.PetersenSharp.petersen_width_four_girth_five
+#print axioms ErdosGyarfas.Round6Search.WidthFourGirth.triangle_square_or_octagon_of_width_four
+#print axioms ErdosGyarfas.Round6Search.WidthFourGirth.four_or_eight_of_triangle_free_width_four
 
 -- ============================================================================
 -- 2. Global Minimal Counterexample Bounds & Exact Structural Reductions

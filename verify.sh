@@ -18,6 +18,8 @@ for target in \
   ErdosGyarfas.Round4Search \
   ErdosGyarfas.Round5Proof \
   ErdosGyarfas.Round5Search \
+  ErdosGyarfas.Round6Proof \
+  ErdosGyarfas.Round6Search \
   ErdosGyarfas; do
   echo "  Building $target ..."
   lake build "$target"

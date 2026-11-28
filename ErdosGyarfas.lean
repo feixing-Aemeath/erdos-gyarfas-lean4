@@ -6,3 +6,5 @@ import ErdosGyarfas.Round4Proof
 import ErdosGyarfas.Round4Search
 import ErdosGyarfas.Round5Proof
 import ErdosGyarfas.Round5Search
+import ErdosGyarfas.Round6Proof
+import ErdosGyarfas.Round6Search
